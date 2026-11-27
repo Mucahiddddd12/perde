@@ -1,0 +1,5 @@
+build*/
+dist/
+testdata/
+*.pyc
+__pycache__/
