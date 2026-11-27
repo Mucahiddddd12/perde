@@ -1,0 +1,81 @@
+# Perde 1.0 — Kurulum ve Kullanım (FL Studio, Windows)
+
+Perde, vokalin perdesini seçtiğin ton ve gama göre **gerçek zamanlı** düzelten bir VST3 eklentisidir:
+doğal ve fark edilmeyen düzeltmeden, robotik "hard tune" efektine kadar.
+
+## 1. Kurulum
+
+1. `Perde-1.0.0-Windows-x64.zip` dosyasını aç.
+2. İçindeki **`Perde.vst3` klasörünü** olduğu gibi şuraya kopyala:
+   `C:\Program Files\Common Files\VST3\`
+   (Yönetici izni isterse "Devam"a bas.)
+3. FL Studio'yu aç: **Options → Manage plugins → Find installed plugins** (ya da "Start scan").
+   Listede **Perde** (üretici: Perde Audio) görünür; yanındaki yıldıza basarak favorilere ekle.
+4. Vokal kanalının **Mixer** insert'ine Perde'yi ekle. Reverb, delay gibi efektlerden **önce** gelsin.
+
+Ek bir program (Visual C++ vb.) kurmana gerek yok. `Perde.exe`, eklentiyi DAW olmadan mikrofonla
+denemek için ayrıca çalışabilen sürümdür.
+
+## 2. Hızlı başlangıç
+
+1. **Ses tipi**: Şarkıcının sesine en yakın olanı seç (Soprano, Alto, Tenor, Kalın erkek, Enstrüman).
+   Doğru ses tipi perde algılamayı hem daha doğru hem daha hızlı yapar.
+2. **Ton** ve **Gam**: Şarkının tonunu seç (ör. Sol + Doğal minör). Emin değilsen **Kromatik** seç:
+   her yarım sese düzeltir.
+3. **Hazır ayar**:
+   - **Doğal**: fark edilmeyen düzeltme, vibrato korunur.
+   - **Hafif Dokunuş**: çok yumuşak, %70 düzeltme.
+   - **Pop Sıkı**: modern pop vokallerdeki sıkı düzeltme.
+   - **Robot**: anında ve tam düzeltme (bilinen robotik efekt).
+
+## 3. Mod: Kayıt mı, Miks mi?
+
+| Mod | Ne zaman | Gecikme (48 kHz) |
+|---|---|---|
+| **Kayıt (düşük gecikme)** | Kayıt sırasında kulaklıktan dinlerken | Soprano ~10 ms · Alto ~13 ms · Tenor ~17 ms · Kalın erkek ~24 ms |
+| **Miks (en iyi kalite)** | Kayıttan sonra, miks ve render | Soprano ~25 ms · Alto ~33 ms · Tenor ~45 ms · Kalın erkek ~65 ms |
+
+FL Studio bu gecikmeyi kendisi telafi eder (Plugin Delay Compensation), yani miks sırasında vokal
+müzikle kaymaz. Gecikme yalnızca canlı dinlerken hissedilir. Bu yüzden kayıtta **Kayıt** modunu,
+sonra **Miks** modunu kullan. Arayüzün sağ altında o anki gecikme yazar.
+
+**Formant koru** yalnızca Miks modunda çalışır: perde değişirken sesin rengi bozulmaz. Kayıt modunda
+düzeltme her periyodu hafifçe yeniden örnekler. Tipik küçük düzeltmelerde (yarım sesten az) bu fark
+edilmez, büyük kaydırmalarda ses rengi biraz değişir.
+
+## 4. Düğmeler
+
+- **Düzeltme hızı**: 0 ms = anında (robotik). Yükseldikçe doğal olur; 50 ms'nin üstünde vibrato korunur.
+- **Nota geçişi**: Hedef nota değişince düzeltilmiş sesin yeni notaya kayma süresi
+  (özellikle hızlı ayarlarda duyulur). Şarkıcının kendi nota atlamalarını yavaşlatmaz.
+- **Humanize**: Uzun tutulan notalarda düzeltmeyi yumuşatır, uzun notalar "düz çizgi" gibi duyulmaz.
+- **Miktar**: Düzeltmenin yüzde kaçı uygulansın.
+- **A4 referansı**: Akort referansı (normalde 440 Hz).
+- **Klavye**: Turuncu tuşlar hedef notalardır. Gamdaki bir notaya tıklarsan o nota kapanır
+  (kırmızı çizgi) ve ses o notaya hiç gitmez. Tekrar tıklayınca açılır.
+
+## 5. MIDI ile kontrol (isteğe bağlı)
+
+**MIDI** menüsü:
+- **Hedef nota**: Basılı tuttuğun MIDI notasına götürür (oktavı şarkıcıya en yakın olanı seçilir).
+- **Notalardan gam**: Basılı notalar o anki gamı belirler.
+
+FL Studio'da MIDI göndermek için: Channel Rack'e boş bir **MIDI Out** kanalı ekle ve port numarasını
+ayarla. Perde'nin eklenti penceresinde, sol üstteki dişli simgesinden (Wrapper settings) **MIDI input
+port**'u aynı numaraya ayarla. Ardından MIDI Out kanalına piano roll'da nota yaz.
+
+## 6. İpuçları
+
+- Perde tek sesi (monofonik) düzeltir: koro ya da akor kayıtlarında kullanma.
+- En iyi sonuç için Perde'ye kuru (efektsiz) vokal ver.
+- Robot efektinde notalar arasında hafif kayma istiyorsan **Nota geçişi**ni 20–60 ms yap.
+- Geniş vibratoyla Robot modunda ses komşu notalar arasında "titreyebilir". Bu sert düzeltmenin
+  doğal sonucudur. İstemiyorsan Humanize'ı artır ya da Pop Sıkı ayarını kullan.
+
+## 7. Sorun giderme
+
+- **Eklenti listede yok**: `Perde.vst3` klasörünün `C:\Program Files\Common Files\VST3\` içinde
+  olduğundan emin ol ve FL Studio'da yeniden tara.
+- **Ses gecikmeli geliyor (kayıtta)**: Mod'u **Kayıt** yap ve ses tipini doğru seç.
+- **Bazı notalar düzelmiyor**: Ses tipi aralığının dışında kalan notalar (ör. Alto seçiliyken kalın
+  erkek notaları) güvenlik için işlenmeden bırakılır. Ses tipini değiştir.

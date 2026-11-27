@@ -178,6 +178,25 @@ PerdeAudioProcessorEditor::~PerdeAudioProcessorEditor() {
 
 void PerdeAudioProcessorEditor::paint(Graphics& g) { g.fillAll(colours::background); }
 
+void PerdeAudioProcessorEditor::parentHierarchyChanged() { useWorkingRenderer(); }
+
+void PerdeAudioProcessorEditor::useWorkingRenderer() {
+#if JUCE_WINDOWS
+    // Wine (Linux hosts via yabridge, and our own Wine tests) has no working DirectComposition, so
+    // JUCE's Direct2D windows stay black there. Under Wine only, use JUCE's software renderer.
+    static const bool underWine = [] {
+        DynamicLibrary ntdll("ntdll.dll");
+        return ntdll.getFunction("wine_get_version") != nullptr;
+    }();
+    if (underWine)
+        if (auto* peer = getPeer()) {
+            const auto engines = peer->getAvailableRenderingEngines();
+            const int software = engines.indexOf("Software Renderer");
+            if (software >= 0 && peer->getCurrentRenderingEngine() != software) peer->setCurrentRenderingEngine(software);
+        }
+#endif
+}
+
 void PerdeAudioProcessorEditor::resized() {
     content.setBounds(0, 0, baseWidth, baseHeight);
     content.setTransform(AffineTransform::scale((float)getWidth() / (float)baseWidth));
@@ -237,6 +256,7 @@ void PerdeAudioProcessorEditor::pumpTelemetry() {
 void PerdeAudioProcessorEditor::timerCallback() { refresh(); }
 
 void PerdeAudioProcessorEditor::refresh() {
+    useWorkingRenderer();   // the window's peer may appear after the editor is added
     pumpTelemetry();
     // graph grid follows the target notes (scale minus switched-off notes)
     uint16_t mask = keyboard.scaleMaskNow();

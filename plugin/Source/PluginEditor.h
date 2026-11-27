@@ -29,6 +29,7 @@ public:
     ~PerdeAudioProcessorEditor() override;
     void paint(juce::Graphics&) override;
     void resized() override;
+    void parentHierarchyChanged() override;
     /** Pulls analysis frames from the engine into the graph and readout (the 60 Hz timer calls this). */
     void pumpTelemetry();
     /** The periodic refresh (telemetry, grid, formant switch, latency label); the 60 Hz timer calls it. */
@@ -39,6 +40,7 @@ public:
 private:
     void timerCallback() override;
     void layoutContent();
+    void useWorkingRenderer();
 
     struct Content : juce::Component {
         void paint(juce::Graphics&) override;
