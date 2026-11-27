@@ -8,6 +8,8 @@ namespace {
 constexpr float kHysteresis = 0.15f;      // semitones beyond the midpoint before switching notes
 constexpr float kHumanizeMaxMs = 250.0f;  // extra retune time on fully sustained notes
 constexpr double kHumanizeStart = 0.15, kHumanizeRamp = 0.5; // seconds
+constexpr float kDecisionTauMs = 25.0f;   // note decisions use the input smoothed by this (tames vibrato)
+constexpr float kFastSwitch = 1.1f;       // ...unless the input is this far (semitones) from the current note
 } // namespace
 
 void NoteLogic::prepare(double hopSeconds) {
@@ -17,6 +19,7 @@ void NoteLogic::prepare(double hopSeconds) {
 
 void NoteLogic::reset() {
     currentNote = -1;
+    decisionMidi = 0;
     targetSmooth = 0;
     correction = 0;
     heldSeconds = 0;
@@ -74,7 +77,12 @@ NoteResult NoteLogic::step(const PitchEstimate& e) {
     r.voiced = true;
 
     const uint16_t mask = allowedMask();
-    const int note = quantize(in, mask, currentNote, kHysteresis);
+    // Decide the note on a lightly smoothed pitch so vibrato around a note does not flip the target;
+    // a clear jump (> kFastSwitch from the current note) is followed at once.
+    if (!wasVoiced || currentNote < 0) decisionMidi = in;
+    else decisionMidi += (in - decisionMidi) * alpha(kDecisionTauMs);
+    const bool jump = currentNote >= 0 && std::fabs(in - static_cast<float>(currentNote)) > kFastSwitch;
+    const int note = quantize(jump ? in : decisionMidi, mask, currentNote, kHysteresis);
     if (note < 0) {             // nothing allowed: pass through
         r.targetMidi = r.outputMidi = in;
         r.ratio = 1.0f;

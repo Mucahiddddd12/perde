@@ -2,7 +2,7 @@ file(GLOB PERDE_TEST_SOURCES CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/test_
 file(GLOB PERDE_TEST_SUPPORT CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/support/*.cpp)
 list(FILTER PERDE_TEST_SOURCES EXCLUDE REGEX "test_plugin\\.cpp$")
 
-add_executable(perde_core_tests ${PERDE_TEST_SOURCES} ${PERDE_TEST_SUPPORT})
+add_executable(perde_core_tests ${PERDE_TEST_SOURCES} ${PERDE_TEST_SUPPORT} ${CMAKE_CURRENT_SOURCE_DIR}/../tools/wav/WavIO.cpp)
 target_include_directories(perde_core_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
 target_link_libraries(perde_core_tests PRIVATE perde_core Catch2::Catch2WithMain)
 

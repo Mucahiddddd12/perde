@@ -49,7 +49,7 @@ private:
     int recent[16] = {};
     int recentCount = 0;
     int currentNote = -1;
-    float targetSmooth = 0, correction = 0;
+    float targetSmooth = 0, correction = 0, decisionMidi = 0;
     double heldSeconds = 0;
     bool wasVoiced = false;
 };
