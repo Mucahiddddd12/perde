@@ -165,3 +165,16 @@ TEST_CASE("detector: block size does not change estimates", "[detector]") {
         }
     }
 }
+
+TEST_CASE("detector: irregular, breathy voices keep their octave", "[detector]") {
+    // Found on a real breathy pop vocal: the detector settled an octave low for 0.4 s.
+    const double sr = 48000;
+    struct C { double f, jit, shim, snr; };
+    for (const C c : {C{330, 0.02, 0.2, 15}, C{330, 0.03, 0.1, 15}, C{230, 0.03, 0.2, 10}, C{150, 0.03, 0.2, 10}}) {
+        VowelSpec s = steadyVowel(c.f, 1.0);
+        s.jitter = c.jit; s.shimmer = c.shim; s.snrDb = c.snr; s.seed = 21;
+        const auto st = score(runDetector(sr, VoiceType::Tenor, QualityMode::Mix, vowel(sr, s)), sr, s);
+        INFO("f " << c.f << " jitter " << c.jit << " shimmer " << c.shim << " snr " << c.snr << " octave errors " << st.octaveErrorRate);
+        REQUIRE(st.octaveErrorRate < 0.01);
+    }
+}

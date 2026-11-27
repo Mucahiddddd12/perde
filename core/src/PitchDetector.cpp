@@ -7,16 +7,16 @@
 //   analysis rate      ~16 kHz (decimation D = floor(sr / 16000))
 //   hop                24 decimated samples (~1.5 ms)
 //   window W           = tauMax decimated samples
-//   YIN threshold      0.15 (first dip below, then descend to its minimum)
+//   period choice      deepest CMNDF dip, then the shortest divisor lag (1/k) within 3.5x + 0.05 of it
 //   voicing            enter 0.20 / leave 0.30 on CMNDF minimum, RMS gate -55 dBFS
-//   sub-harmonic check d'(2 tau) < 0.5 d'(tau) and d'(tau) > 0.08  ->  true pitch is below range: unvoiced
+//   below-range check  d'(2 tau) < 0.5 d'(tau), 2 tau beyond the range  ->  unvoiced
 //   octave guard       an octave jump must persist 40 ms before it is accepted
 //   smoothing          median of 3 consecutive estimates
 
 namespace perde {
 namespace {
 constexpr double kPi = 3.14159265358979323846;
-constexpr float kYinThreshold = 0.15f;
+constexpr float kDivisorSlack = 0.05f;     // a divisor lag may be 3.5x + this worse than the deepest dip
 constexpr float kEnter = 0.20f, kLeave = 0.30f;
 constexpr float kRmsGateDb = -55.0f;
 } // namespace
@@ -154,13 +154,27 @@ void PitchDetector::analyse(PitchEstimate& e) {
         while (tau + 1 <= hi && cmnd[static_cast<size_t>(tau + 1)] < cmnd[static_cast<size_t>(tau)]) ++tau;
         return tau;
     };
-    int best = -1;
-    for (int tau = tauMin; tau <= tauMax; ++tau)
-        if (cmnd[static_cast<size_t>(tau)] < kYinThreshold) { best = localMinFrom(tau, tauMax); break; }
-    if (best < 0) {
-        best = tauMin;
-        for (int tau = tauMin; tau <= tauMax; ++tau)
-            if (cmnd[static_cast<size_t>(tau)] < cmnd[static_cast<size_t>(best)]) best = tau;
+    // Period choice: the deepest dip, then the shortest lag that divides it (1/k, k >= 2) whose dip is
+    // not much worse. Irregular or breathy voices often dip slightly deeper at twice the period, so
+    // taking the deepest dip alone goes an octave low; requiring a much worse dip before rejecting the
+    // shorter lag keeps strong-second-harmonic vowels from going an octave high (3.5x + 0.05).
+    int best = tauMin;
+    for (int t = tauMin; t <= tauMax; ++t)
+        if (cmnd[static_cast<size_t>(t)] < cmnd[static_cast<size_t>(best)]) best = t;
+    const int kMax = std::max(2, best / std::max(1, tauMin));
+    for (int k = kMax; k >= 2; --k) {
+        const float target = static_cast<float>(best) / static_cast<float>(k);
+        const int lo = std::max(tauMin, static_cast<int>(std::floor(target * 0.94f)));
+        const int hi = std::min(tauMax, static_cast<int>(std::ceil(target * 1.06f)));
+        if (hi < lo) continue;
+        int cand = lo;
+        for (int t = lo; t <= hi; ++t)
+            if (cmnd[static_cast<size_t>(t)] < cmnd[static_cast<size_t>(cand)]) cand = t;
+        const bool isDip = cand > lo && cand < hi;
+        if (isDip && cmnd[static_cast<size_t>(cand)] <= 3.5f * cmnd[static_cast<size_t>(best)] + kDivisorSlack) {
+            best = cand;
+            break;
+        }
     }
 
     auto refine = [&](int tau) {
@@ -175,24 +189,14 @@ void PitchDetector::analyse(PitchEstimate& e) {
     float aper = cmnd[static_cast<size_t>(best)];
     float tau = refine(best);
 
-    // Sub-harmonic check: a much deeper dip at twice the lag means we picked the octave above the true
-    // pitch. If twice the lag is still inside the range, use it; otherwise the true pitch is below the
-    // range and the frame is treated as unvoiced (never reported an octave up).
+    // Below-range check: a much deeper dip at twice the lag, beyond the search range, means the true
+    // pitch is below the voice range; treat the frame as unvoiced (never report it an octave up).
     bool belowRange = false;
-    if (aper > 0.08f && 2 * best + 1 < len - window) {
+    if (aper > 0.08f && 2 * best + 1 > tauMax && 2 * best + 1 < len - window) {
         const double meanD = sumAll / (tauMax + 1);
-        if (2 * best + 1 <= tauMax) {
-            const int t2 = localMinFrom(std::max(tauMin, 2 * best - 2), std::min(tauMax, 2 * best + 2));
-            if (cmnd[static_cast<size_t>(t2)] < 0.5f * aper) {
-                best = t2;
-                aper = cmnd[static_cast<size_t>(t2)];
-                tau = refine(t2);
-            }
-        } else {
-            const float d2 = std::min({dAt(2 * best - 1), dAt(2 * best), dAt(2 * best + 1)});
-            const float cm2 = meanD > 0 ? static_cast<float>(d2 / meanD) : 1.0f;
-            if (cm2 < 0.5f * aper) belowRange = true;
-        }
+        const float d2 = std::min({dAt(2 * best - 1), dAt(2 * best), dAt(2 * best + 1)});
+        const float cm2 = meanD > 0 ? static_cast<float>(d2 / meanD) : 1.0f;
+        if (cm2 < 0.5f * aper) belowRange = true;
     }
 
     // Octave guard

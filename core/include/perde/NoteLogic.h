@@ -13,7 +13,7 @@ struct NoteLogicParams {
     ScaleType scale = ScaleType::Major;
     uint16_t disabledMask = 0;            ///< pitch classes the user switched off
     float speedMs = 60.0f;                ///< retune speed, 0 = instant (hard tune)
-    float transitionMs = 40.0f;           ///< glide time when the target note changes
+    float transitionMs = 40.0f;           ///< glide time of the corrected pitch when the target note switches
     float humanize = 0.3f;                ///< 0..1, relaxes correction on sustained notes
     float amount = 1.0f;                  ///< 0..1
     float referenceHz = 440.0f;           ///< A4
@@ -49,7 +49,7 @@ private:
     int recent[16] = {};
     int recentCount = 0;
     int currentNote = -1;
-    float targetSmooth = 0, correction = 0, decisionMidi = 0;
+    float correction = 0, glide = 0;
     double heldSeconds = 0;
     bool wasVoiced = false;
 };

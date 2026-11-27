@@ -5,11 +5,10 @@
 
 namespace perde {
 namespace {
-constexpr float kHysteresis = 0.15f;      // semitones beyond the midpoint before switching notes
+constexpr float kHysteresis = 0.30f;      // semitones beyond the midpoint before switching notes
+                                          // (keeps vibrato up to about +-0.75 semitone on one note)
 constexpr float kHumanizeMaxMs = 250.0f;  // extra retune time on fully sustained notes
 constexpr double kHumanizeStart = 0.15, kHumanizeRamp = 0.5; // seconds
-constexpr float kDecisionTauMs = 25.0f;   // note decisions use the input smoothed by this (tames vibrato)
-constexpr float kFastSwitch = 1.1f;       // ...unless the input is this far (semitones) from the current note
 } // namespace
 
 void NoteLogic::prepare(double hopSeconds) {
@@ -19,8 +18,7 @@ void NoteLogic::prepare(double hopSeconds) {
 
 void NoteLogic::reset() {
     currentNote = -1;
-    decisionMidi = 0;
-    targetSmooth = 0;
+    glide = 0;
     correction = 0;
     heldSeconds = 0;
     wasVoiced = false;
@@ -77,12 +75,8 @@ NoteResult NoteLogic::step(const PitchEstimate& e) {
     r.voiced = true;
 
     const uint16_t mask = allowedMask();
-    // Decide the note on a lightly smoothed pitch so vibrato around a note does not flip the target;
-    // a clear jump (> kFastSwitch from the current note) is followed at once.
-    if (!wasVoiced || currentNote < 0) decisionMidi = in;
-    else decisionMidi += (in - decisionMidi) * alpha(kDecisionTauMs);
-    const bool jump = currentNote >= 0 && std::fabs(in - static_cast<float>(currentNote)) > kFastSwitch;
-    const int note = quantize(jump ? in : decisionMidi, mask, currentNote, kHysteresis);
+    // Decide on the instantaneous pitch (no lag on leaps); the hysteresis keeps vibrato on one note.
+    const int note = quantize(in, mask, currentNote, kHysteresis);
     if (note < 0) {             // nothing allowed: pass through
         r.targetMidi = r.outputMidi = in;
         r.ratio = 1.0f;
@@ -90,28 +84,36 @@ NoteResult NoteLogic::step(const PitchEstimate& e) {
         return r;
     }
 
-    if (!wasVoiced || currentNote < 0) {          // onset: no glide, no correction yet
-        targetSmooth = static_cast<float>(note);
+    const bool onset = !wasVoiced || currentNote < 0;
+    const bool switched = !onset && note != currentNote;
+    if (onset) {                                   // onset: no glide, no correction yet
         correction = 0.0f;
+        glide = 0.0f;
         heldSeconds = 0.0;
-    } else if (note != currentNote) {
+    } else if (switched) {
         heldSeconds = 0.0;
     }
-    currentNote = note;
-    wasVoiced = true;
-
-    targetSmooth += (static_cast<float>(note) - targetSmooth) * alpha(params.transitionMs);
 
     const double sustain = std::clamp((heldSeconds - kHumanizeStart) / kHumanizeRamp, 0.0, 1.0);
     const float tau = std::max(0.0f, params.speedMs) + std::clamp(params.humanize, 0.0f, 1.0f) * kHumanizeMaxMs * static_cast<float>(sustain);
-    const float desired = targetSmooth - in;
-    if (tau <= 0.0f) correction = desired;
-    else correction += (desired - correction) * alpha(tau);
+    // The correction always aims at the chosen note itself, so the singer's own leaps are never dragged
+    // back toward the previous note. Note Transition only softens the step a note switch puts into the
+    // correction (the hard-tune jump between notes): that step is absorbed by `glide`, which decays.
+    auto follow = [&](float target) {
+        const float desired = target - in;
+        return tau <= 0.0f ? desired : correction + (desired - correction) * alpha(tau);
+    };
+    const float next = follow(static_cast<float>(note));
+    if (switched && params.transitionMs > 0.0f) glide -= next - follow(static_cast<float>(currentNote));
+    correction = next;
+    glide *= 1.0f - alpha(params.transitionMs);
+    currentNote = note;
+    wasVoiced = true;
     heldSeconds += hop;
 
     const float amount = std::clamp(params.amount, 0.0f, 1.0f);
-    r.targetMidi = targetSmooth;
-    r.outputMidi = in + amount * correction;
+    r.targetMidi = static_cast<float>(note);
+    r.outputMidi = in + amount * (correction + glide);
     r.ratio = std::clamp(std::exp2((r.outputMidi - in) / 12.0f), 0.5f, 2.0f);
     return r;
 }

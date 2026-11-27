@@ -156,3 +156,18 @@ TEST_CASE("notes: key change mid-note glides", "[notes]") {
     }
     REQUIRE(std::fabs(prev - 59.0f) < 0.01f);  // C is not in D major; tie B/C# -> B
 }
+
+TEST_CASE("notes: a fast sung jump is not dragged back to the old note", "[notes]") {
+    // Natural settings: the singer leaps a fourth in 10 ms; the correction must never exceed the
+    // distance to the nearest allowed note (found on a real pop vocal: 3-9 semitone drags).
+    // (speed, transition): the natural presets, and a fast speed with no transition glide.
+    // A transition longer than the speed is a deliberate glide between notes and is tested elsewhere.
+    for (auto [speed, transition] : {std::pair{60.0f, 40.0f}, std::pair{150.0f, 80.0f}, std::pair{15.0f, 0.0f}}) {
+        auto nl = make(speed, transition, 0.3f);
+        const auto r = run(nl, 1.0, [](double t) { return t < 0.5 ? 60.0 : t < 0.51 ? 60.0 + 500.0 * (t - 0.5) : 65.0; });
+        for (const auto& x : r) {
+            INFO("speed " << speed << " in " << x.inputMidi << " out " << x.outputMidi);
+            REQUIRE(std::fabs(x.outputMidi - x.inputMidi) <= 0.7f);
+        }
+    }
+}
