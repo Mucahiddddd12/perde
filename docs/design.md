@@ -1,7 +1,7 @@
 # Perde — Real-Time Vocal Pitch Correction Plugin (Design)
 
 Date: 2026-11-27
-Status: awaiting owner approval
+Status: approved by owner 2026-11-27
 Working name: **Perde** (Turkish music term for "pitch/fret"). Original name and UI; no Waves branding, names, look or presets.
 
 ## 1. Intent and the why
@@ -22,7 +22,7 @@ Success, in the owner's terms: they insert Perde on a vocal mixer track in FL St
 8. **Formant preservation**: pitch changes must not cause "chipmunk"/"giant" timbre. On by default; a toggle exists.
 9. **Voice type** (Soprano / Alto / Tenor / Low Male / Instrument): narrows detection range → better accuracy and lower latency.
 10. **Two quality modes**:
-    - *Tracking* (record/monitor): lowest latency ≈ one period of the voice type's lowest note + one detector hop: ≈ 8 ms Soprano (150 Hz), ≈ 10–11 ms Alto (110 Hz), ≈ 14 ms Tenor (80 Hz), ≈ 20 ms Low Male (55 Hz).
+    - *Tracking* (record/monitor): lowest latency ≈ 1.25 periods of the voice type's lowest note + one detector hop (a pitch-synchronous grain needs one full period plus a short crossfade): ≈ 10 ms Soprano (150 Hz), ≈ 13 ms Alto (110 Hz), ≈ 17 ms Tenor (80 Hz), ≈ 24 ms Low Male (55 Hz). (Corrected during planning; the earlier 8/10–11/14/20 ms figures ignored the crossfade.)
     - *Mix* (highest quality): more lookahead for better analysis and grain placement; latency reported to FL Studio so its plugin delay compensation (PDC) keeps the track in sync.
     - *Builder's call (recorded here):* Tracking is the **same engine as Mix with less lookahead**, not a separate lower-quality path; the §7 quality thresholds apply to both modes. The only relaxed criterion in Tracking is the onset of a genuine sung octave leap (may take up to the octave-guard hold time to be accepted). Latency is not bought by raising each voice type's lowest note. Default mode: Mix.
 11. **MIDI control** (optional mode): incoming MIDI notes either (a) force the target note, or (b) define the allowed scale while held.
@@ -109,7 +109,7 @@ Both channels are resynthesised with the **same** analysis marks and ratio so th
 
 ### 6.5 Pitch shifting (synthesis)
 
-- TD-PSOLA: synthesis marks spaced by the *output* period `T_in / r`; for each synthesis mark choose the nearest analysis mark, take a ~2-period Hann-windowed grain centred on it, overlap-add at the synthesis mark. Grains are taken from the past so the algorithmic delay ≈ one longest period of the voice type (+ detector hop) in Tracking mode.
+- TD-PSOLA: synthesis marks spaced by the *output* period `T_in / r`; for each synthesis mark choose the nearest analysis mark, take a ~2-period Hann-windowed grain centred on it, overlap-add at the synthesis mark. Mix mode uses symmetric 2-period Hann grains (latency ≈ 3.5 longest periods, compensated by FL Studio). Tracking mode uses grains that extend one period before the mark and a short crossfade (¼ period) after it, so the algorithmic delay ≈ 1.25 longest periods + detector hop.
 - **Formant preservation ON**: grains used as-is (envelope preserved). **OFF**: grains resampled by `r` (formants move with pitch — creative effect).
 - Window/grain normalisation so steady output level is constant regardless of `r` (no amplitude ripple).
 - Latency-compensated dry path; voicing-confidence crossfade (≈ 5–10 ms ramps) between dry and PSOLA output.
