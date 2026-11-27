@@ -12,3 +12,8 @@ else()
   include(Catch)
   catch_discover_tests(perde_core_tests)
 endif()
+
+add_executable(perde_bench bench_engine.cpp support/SignalGen.cpp)
+target_include_directories(perde_bench PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+target_link_libraries(perde_bench PRIVATE perde_core)
+add_test(NAME perde_bench COMMAND perde_bench)

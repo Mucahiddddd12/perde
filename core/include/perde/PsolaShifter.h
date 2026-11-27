@@ -35,7 +35,7 @@ public:
     int64_t nextOutput() const { return outPos; }
 
 private:
-    struct Grain { int64_t a; float T, Ts, r, k, outLeft, outRight, gain; };  // Mix grain
+    struct Grain { int64_t a; float T, Ts, r, k, outLeft, outRight, gain; };  // Mix grain: Hann halves outLeft / outRight
     bool makeGrain(const AudioRing& ref, const PitchMarker& marks, int i, int64_t avail, RatioFn ratioAt,
                    const void* ctx, Grain& g) const;
     void place(const AudioRing* const* in, int numCh, const Grain& g, double s);
@@ -54,14 +54,14 @@ private:
     int64_t outPos = 0;
     double synthPos = 0;
     bool started = false;
-    // last placed grain, for resolving the next synthesis position from the real mark spacing
-    bool pending = false;
-    double tentative = 0, lastS = 0;
+    // Tracking: last placed grain (its end, its mark, ratio, span and fade)
+    double lastS = 0;
     int64_t lastA = 0;
     float lastR = 1, lastT = 1;
     // output level matching (wet follows the dry level)
     double eIn = 0, eOut = 0, gainNow = 1;
     float lastC = 1;
+    float lastHR = 0;   // Mix: right half-length of the previous grain (shared cross-fade)
     void renderTracking(const AudioRing* const* in, int numCh, const PitchMarker& marks, RatioFn ratioAt,
                         const void* ctx, int64_t outEnd);
     double leftEstimate() const;

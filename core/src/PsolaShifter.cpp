@@ -5,7 +5,9 @@
 
 // Grain geometry (u = output time relative to the synthesis mark s, T = analysis period,
 // Ts = synthesis spacing = analysis spacing / r, k = input read rate: 1 formant-preserving, r formant-off):
-//   Mix:      Hann over [-h, h], h = min(max(T, Ts), 1.5 T)
+//   Mix:      Hann halves: right half-length hR = min(max(d, Ts), 1.5 d) with d the exact distance to the
+//             next analysis mark and Ts = d / r the next synthesis spacing; the left half reuses the
+//             previous grain's hR, so consecutive grains share their cross-fade (exact COLA at ratio 1).
 //   Tracking: marks sit at the quiet point just before each glottal pulse. Each grain takes the input
 //             span from the previously used mark to its own mark (one period; a repeated or skipped period
 //             when the mapping slips) and resamples it to Ts = span / r, so it fills output [s_prev, s].
@@ -51,9 +53,12 @@ void PsolaShifter::prepare(double sampleRate, float maxPeriod, int maxChannels, 
     size_t c = 1;
     const size_t need = static_cast<size_t>(8192 + 8 * std::ceil(maxPeriod));
     while (c < need) c <<= 1;
-    acc.assign(static_cast<size_t>(maxCh), std::vector<float>(c, 0.0f));
-    wsum.assign(c, 0.0f);
-    accMask = static_cast<int64_t>(c) - 1;
+    // Re-preparing with a smaller (or equal) period and channel count reuses the buffers: no allocation.
+    if (acc.size() < static_cast<size_t>(maxCh) || wsum.size() < c) {
+        acc.assign(static_cast<size_t>(maxCh), std::vector<float>(c, 0.0f));
+        wsum.assign(c, 0.0f);
+    }
+    accMask = static_cast<int64_t>(wsum.size()) - 1;
     reset(0, requiredLatency(mode, maxPer, hopQ));
 }
 
@@ -63,7 +68,7 @@ void PsolaShifter::reset(int64_t outputStart, int lat) {
     outPos = outputStart;
     latency = lat;
     started = false;
-    pending = false;
+    lastHR = 0;
     eIn = eOut = 0;
     gainNow = 1;
     synthPos = static_cast<double>(outputStart) + (mode == QualityMode::Tracking ? 1.125 * maxPer : leftEstimate());
@@ -71,14 +76,14 @@ void PsolaShifter::reset(int64_t outputStart, int lat) {
 
 // Mix grains only (Tracking renders in renderTracking).
 float PsolaShifter::window(const Grain& g, double u) const {
-    const double h = g.outLeft;
-    if (u <= -h || u >= h) return 0.0f;
+    const double h = u < 0 ? g.outLeft : g.outRight;
+    if (u <= -g.outLeft || u >= g.outRight) return 0.0f;
     return static_cast<float>(0.5 + 0.5 * std::cos(kPi * u / h));
 }
 
 double PsolaShifter::leftEstimate() const { return 1.5 * maxPer; }
 
-// Mix grain for mark i (Hann, half-length h = min(max(T, Ts), 1.5 T)).
+// Mix grain for mark i. Ts is the spacing to the next synthesis mark.
 bool PsolaShifter::makeGrain(const AudioRing& ref, const PitchMarker& marks, int i, int64_t avail, RatioFn ratioAt,
                              const void* ctx, Grain& g) const {
     const Mark& m = marks.mark(i);
@@ -86,16 +91,21 @@ bool PsolaShifter::makeGrain(const AudioRing& ref, const PitchMarker& marks, int
     float r = ratioAt ? ratioAt(ctx, m.pos, avail) : 1.0f;
     if (!(r > 0.0f) || !std::isfinite(r)) r = 1.0f;
     r = std::clamp(r, 0.5f, 2.0f);
+    float d = T;   // exact distance to the next analysis mark when it is known
+    if (i + 1 < marks.count()) {
+        const Mark& nx = marks.mark(i + 1);
+        const float sp = static_cast<float>(nx.pos - m.pos);
+        if (nx.readyAt <= avail && sp > 0.0f && sp <= 2.5f * maxPer) d = sp;
+    }
     g.a = m.pos;
     g.T = T;
     g.r = r;
-    g.Ts = T / r;                       // estimate; the real spacing is resolved before the next grain
+    g.Ts = d / r;
     g.k = formant ? 1.0f : r;
     g.gain = formant ? 1.0f / std::sqrt(r) : 1.0f;
-    const float h = std::min(std::max(T, g.Ts), 1.5f * T);
-    g.outLeft = h;
-    g.outRight = h;
-    const double inLeft = h * g.k, inRight = h * g.k;
+    g.outRight = std::min(std::max(d, g.Ts), 1.5f * d);
+    g.outLeft = (started && lastHR > 0.0f) ? lastHR : g.outRight;
+    const double inLeft = g.outLeft * g.k, inRight = g.outRight * g.k;
     if (m.readyAt > avail) return false;
     if (g.a + static_cast<int64_t>(std::ceil(inRight)) + 3 > avail) return false;
     if (g.a - static_cast<int64_t>(std::ceil(inLeft)) - 3 < ref.begin()) return false;
@@ -235,22 +245,6 @@ void PsolaShifter::render(const AudioRing* const* in, int numCh, const PitchMark
         return floorDiv(static_cast<int64_t>(std::floor(s - leftEstimate())) + 1, hopQ) * hopQ;
     };
     for (int guard = 0; guard < 100000; ++guard) {
-        if (pending) {
-            // Resolve the synthesis position from the real spacing to the next analysis mark,
-            // using only marks that existed at the (fixed) tentative position.
-            if (tentative - leftEstimate() > static_cast<double>(outEnd - 1)) break;
-            const int64_t avail = availFor(tentative);
-            synthPos = tentative;
-            const int j = marks.nearest(lastA);
-            if (j >= 0 && marks.mark(j).pos == lastA && j + 1 < marks.count()) {
-                const Mark& nx = marks.mark(j + 1);
-                const float sp = static_cast<float>(nx.pos - lastA);
-                if (nx.readyAt <= avail &&
-                    sp >= 0.5f * lastT && sp <= 1.5f * lastT)
-                    synthPos = lastS + sp / lastR;
-            }
-            pending = false;
-        }
         if (synthPos - leftEstimate() > static_cast<double>(outEnd - 1)) break;
         const int64_t avail = availFor(synthPos);
         const int64_t mapped = static_cast<int64_t>(std::llround(synthPos)) - latency;
@@ -259,19 +253,21 @@ void PsolaShifter::render(const AudioRing* const* in, int numCh, const PitchMark
         bool ok = false;
         if (i >= 0) {
             if (!started) {
-                // first grain: lock to the first usable mark at or after the mapped position
+                // Lock to the first mark at or after the mapped position: s = mark + latency. The grain is
+                // placed when output reaches it, so it sees all the data (and its successor) it may use.
+                bool locked = false;
                 for (int j = i; j < marks.count(); ++j) {
                     if (marks.mark(j).pos < mapped) continue;
-                    if (makeGrain(*in[0], marks, j, avail, ratioAt, ctx, g)) {
-                        const double s = static_cast<double>(g.a + latency);
-                        if (s - g.outLeft >= static_cast<double>(outPos)) { synthPos = s; ok = true; }
-                    }
+                    const double s = static_cast<double>(marks.mark(j).pos + latency);
+                    if (s - leftEstimate() >= static_cast<double>(outPos)) { synthPos = s; locked = true; }
                     break;
                 }
-            } else {
-                for (; i >= 0; --i)
-                    if (makeGrain(*in[0], marks, i, avail, ratioAt, ctx, g)) { ok = true; break; }
+                if (!locked) { synthPos += hopQ; continue; }
+                started = true;
+                continue;
             }
+            for (; i >= 0; --i)
+                if (makeGrain(*in[0], marks, i, avail, ratioAt, ctx, g)) { ok = true; break; }
         }
         if (!ok) {                      // nothing usable yet: keep time moving without a grain
             synthPos += started ? pseudo : hopQ;
@@ -279,12 +275,8 @@ void PsolaShifter::render(const AudioRing* const* in, int numCh, const PitchMark
         }
         place(in, numCh, g, synthPos);
         started = true;
-        lastS = synthPos;
-        lastA = g.a;
-        lastR = g.r;
-        lastT = g.T;
-        tentative = synthPos + g.T / g.r;
-        pending = true;
+        lastHR = g.outRight;
+        synthPos += g.Ts;
     }
     }
     const double aE = 1.0 - std::exp(-1.0 / (0.030 * sr));
@@ -304,8 +296,10 @@ void PsolaShifter::render(const AudioRing* const* in, int numCh, const PitchMark
             acc[static_cast<size_t>(ch)][idx] = 0.0f;
         }
         wsum[idx] = 0.0f;
-        eIn += (pin - eIn) * aE;
-        eOut += (pout - eOut) * aE;
+        if (w > 0.9f) {                       // only learn the level where grains fully cover the output
+            eIn += (pin - eIn) * aE;
+            eOut += (pout - eOut) * aE;
+        }
         const double target = std::clamp(std::sqrt((eIn + 1e-12) / (eOut + 1e-12)), 0.5, 2.0);
         gainNow += (target - gainNow) * aE;
         if (gainNow != 1.0)

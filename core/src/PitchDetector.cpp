@@ -25,10 +25,10 @@ void PitchDetector::prepare(double sampleRate, VoiceRange r, QualityMode m) {
     sr = sampleRate;
     range = r;
     mode = m;
-    decim = std::max(1, static_cast<int>(std::floor(sr / 16000.0)));
-    srD = sr / decim;
     hopD = 24;
-    hopFull = hopD * decim;
+    hopFull = hopFor(sr);
+    decim = hopFull / hopD;
+    srD = sr / decim;
 
     fir.clear();
     firDelay = 0;

@@ -15,6 +15,11 @@ public:
     void reset();
     /** Full-rate samples between estimates. */
     int hop() const { return hopFull; }
+    /** The hop prepare() will choose for a sample rate. */
+    static int hopFor(double sampleRate) {
+        const int d = sampleRate >= 32000.0 ? static_cast<int>(sampleRate / 16000.0) : 1;
+        return 24 * (d < 1 ? 1 : d);
+    }
     /** Full-rate samples of history one estimate looks at (upper bound). */
     int analysisSpan() const { return spanFull; }
     /**
