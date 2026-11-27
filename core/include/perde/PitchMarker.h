@@ -12,6 +12,7 @@ struct Mark {
     int64_t pos = 0;
     float period = 0;   ///< local period in samples
     bool voiced = false;
+    int64_t readyAt = 0; ///< input end at which this mark could first be decided (for deterministic use)
 };
 
 class PitchMarker {
@@ -29,7 +30,7 @@ public:
     /** Newest mark whose grain right edge (Tracking 0.25 T, Mix 1.0 T) lies before availableEnd, or -1. */
     int latestUsable(int64_t availableEnd) const;
     /** How far past a mark audio must exist before the mark can be placed (in periods). */
-    float lookaheadPeriods() const { return mode == QualityMode::Tracking ? 0.25f : 0.75f; }
+    float lookaheadPeriods() const { return mode == QualityMode::Tracking ? 0.125f : 0.75f; }
     float grainRightPeriods() const { return mode == QualityMode::Tracking ? 0.25f : 1.0f; }
 
 private:

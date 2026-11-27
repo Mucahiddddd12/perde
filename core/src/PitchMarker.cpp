@@ -61,15 +61,16 @@ void PitchMarker::update(const AudioRing& mono, const PitchTrack& track) {
             pred = mono.begin() + static_cast<int64_t>(std::ceil(maxPeriod)) + 1;
         }
         const bool v = track.voicedAt(pred);
-        const float T = v ? std::clamp(track.periodAt(pred, pseudoPeriod), 2.0f, maxPeriod * 1.05f) : pseudoPeriod;
+        const float T = v ? std::clamp(track.periodAt(pred, pseudoPeriod), 2.0f, maxPeriod) : pseudoPeriod;
 
         if (!v) {
             if (pred >= end) return;
-            pushMark({pred, pseudoPeriod, false});
+            pushMark({pred, pseudoPeriod, false, pred + 1});
             continue;
         }
 
-        const int R = std::max(1, static_cast<int>(std::floor(0.25f * T)));
+        // search radius: Tracking keeps lookahead minimal (periods change < 12 % between neighbours)
+        const int R = std::max(1, static_cast<int>(std::floor((mode == QualityMode::Tracking ? 0.125f : 0.25f) * T)));
         const int L = std::max(2, static_cast<int>(std::lround(T)));
         const int w = std::max(2, L / 16);
 
@@ -107,22 +108,25 @@ void PitchMarker::update(const AudioRing& mono, const PitchTrack& track) {
                     if (s > bestS) { bestS = s; best = c; }
                 }
             }
-            pushMark({best, std::clamp(track.periodAt(best, T), 2.0f, maxPeriod * 1.05f), true});
+            pushMark({best, std::clamp(track.periodAt(best, T), 2.0f, maxPeriod), true, need});
         } else {
-            // Voiced onset: put the first mark at the quietest point of the last period.
+            // Voiced onset. Tracking splices periods, so its marks sit at the quietest point of the
+            // cycle (just before a pulse); Mix centres Hann grains on the pulses, so its marks sit at
+            // the energy peak. Later marks keep this phase through correlation alignment.
             const int64_t need = pred + static_cast<int64_t>(std::ceil(std::max(lookaheadPeriods() * T, 0.25f * T + w))) + 1;
             if (need > end) return;
             int64_t lo = pred - static_cast<int64_t>(0.75f * T);
             if (havePrev) lo = std::max(lo, prev.pos + 1);
             const int64_t hi = pred + static_cast<int64_t>(0.25f * T);
+            const bool wantMin = mode == QualityMode::Tracking;
             int64_t best = pred;
-            double bestE = 1e300;
+            double bestE = wantMin ? 1e300 : -1.0;
             for (int64_t c = lo; c <= hi; ++c) {
                 double e = 0;
                 for (int k = -w; k <= w; ++k) { const double s = mono.at(c + k); e += s * s; }
-                if (e < bestE) { bestE = e; best = c; }
+                if (wantMin ? e < bestE : e > bestE) { bestE = e; best = c; }
             }
-            pushMark({best, T, true});
+            pushMark({best, T, true, need});
         }
     }
 }
