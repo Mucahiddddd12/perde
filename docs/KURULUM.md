@@ -5,16 +5,25 @@ doğal ve fark edilmeyen düzeltmeden, robotik "hard tune" efektine kadar.
 
 ## 1. Kurulum
 
-1. `Perde-1.0.0-Windows-x64.zip` dosyasını aç.
-2. İçindeki **`Perde.vst3` klasörünü** olduğu gibi şuraya kopyala:
-   `C:\Program Files\Common Files\VST3\`
-   (Yönetici izni isterse "Devam"a bas.)
-3. FL Studio'yu aç: **Options → Manage plugins → Find installed plugins** (ya da "Start scan").
-   Listede **Perde** (üretici: Perde Audio) görünür; yanındaki yıldıza basarak favorilere ekle.
-4. Vokal kanalının **Mixer** insert'ine Perde'yi ekle. Reverb, delay gibi efektlerden **önce** gelsin.
+1. FL Studio açıksa kapat.
+2. **`Perde-1.0.0-Setup.exe`** dosyasını çalıştır.
+   - Windows "Bilgisayarınız korundu" (SmartScreen) uyarısı gösterirse: **Ek bilgi → Yine de çalıştır**.
+     Kurucu dijital olarak imzalı olmadığı için bu uyarı çıkar.
+   - Yönetici izni isterse **Evet**.
+3. Sihirbazı izle. Kurucu şunları kurar:
+   - VST3 eklentisi: `C:\Program Files\Common Files\VST3\Perde.vst3` (FL Studio burayı tarar)
+   - Bağımsız uygulama ve bu rehber: `C:\Program Files\Perde\`
+4. FL Studio'yu aç: **Options → Manage plugins → Find installed plugins** (ya da "Start scan").
+   Listede **Perde** (üretici: Perde Audio) görünür. Yanındaki yıldıza basarak favorilere ekle.
+5. Vokal kanalının **Mixer** insert'ine Perde'yi ekle. Reverb, delay gibi efektlerden **önce** gelsin.
 
-Ek bir program (Visual C++ vb.) kurmana gerek yok. `Perde.exe`, eklentiyi DAW olmadan mikrofonla
-denemek için ayrıca çalışabilen sürümdür.
+Ek bir program (Visual C++ vb.) kurmana gerek yok. **Kaldırmak için:** Ayarlar → Uygulamalar →
+"Perde 1.0.0 (VST3)" → Kaldır.
+
+Kurucu kullanmak istemezsen `Perde-1.0.0-Windows-x64.zip` içindeki **`Perde.vst3` klasörünü**
+`C:\Program Files\Common Files\VST3\` içine kopyalaman yeterli.
+
+`Perde.exe`, eklentiyi DAW olmadan mikrofonla denemek için ayrıca çalışabilen sürümdür.
 
 ## 2. Hızlı başlangıç
 
