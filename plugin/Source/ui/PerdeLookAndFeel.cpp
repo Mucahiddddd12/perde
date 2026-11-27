@@ -63,7 +63,7 @@ Font PerdeLookAndFeel::getComboBoxFont(ComboBox&) { return Font(FontOptions(14.0
 Font PerdeLookAndFeel::getPopupMenuFont() { return Font(FontOptions(14.0f)); }
 
 void PerdeLookAndFeel::drawToggleButton(Graphics& g, ToggleButton& b, bool highlighted, bool) {
-    const auto area = b.getLocalBounds().toFloat();
+    auto area = b.getLocalBounds().toFloat();
     const auto pill = area.removeFromLeft(38.0f).withSizeKeepingCentre(34.0f, 18.0f);
     const bool on = b.getToggleState();
     g.setColour(on ? (b.isEnabled() ? colours::accent : colours::textDim) : colours::panelEdge);

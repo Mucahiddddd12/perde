@@ -51,3 +51,10 @@ if(PERDE_BUILD_TESTS)
   endif()
   add_test(NAME perde_plugin_tests COMMAND perde_plugin_tests)
 endif()
+
+if(PERDE_BUILD_TOOLS AND NOT CMAKE_CROSSCOMPILING)
+  add_executable(perde_screenshot ${CMAKE_CURRENT_SOURCE_DIR}/../tools/screenshot/main.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/../tests/support/SignalGen.cpp)
+  target_include_directories(perde_screenshot PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../tests ${juce_SOURCE_DIR}/modules)
+  target_link_libraries(perde_screenshot PRIVATE Perde perde_core)
+endif()

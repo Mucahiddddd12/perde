@@ -4,7 +4,9 @@
 
 namespace perde::ui {
 
-class NoteKeyboard : public juce::Component, private juce::AudioProcessorValueTreeState::Listener {
+class NoteKeyboard : public juce::Component,
+                     public juce::SettableTooltipClient,
+                     private juce::AudioProcessorValueTreeState::Listener {
 public:
     explicit NoteKeyboard(juce::AudioProcessorValueTreeState& state);
     ~NoteKeyboard() override;

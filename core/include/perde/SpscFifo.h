@@ -5,7 +5,7 @@
 
 namespace perde {
 
-template <typename T, int N>
+template <typename T, size_t N>
 class SpscFifo {
     static_assert(N >= 2 && (N & (N - 1)) == 0, "N must be a power of two");
 
@@ -13,8 +13,8 @@ public:
     /** Producer side. Returns false (drops the item) when full; never blocks. */
     bool push(const T& v) {
         const size_t w = writeIdx.load(std::memory_order_relaxed);
-        if (w - readIdx.load(std::memory_order_acquire) >= static_cast<size_t>(N)) return false;
-        items[w & static_cast<size_t>(N - 1)] = v;
+        if (w - readIdx.load(std::memory_order_acquire) >= N) return false;
+        items[w & (N - 1)] = v;
         writeIdx.store(w + 1, std::memory_order_release);
         return true;
     }
@@ -22,7 +22,7 @@ public:
     bool pop(T& v) {
         const size_t r = readIdx.load(std::memory_order_relaxed);
         if (r == writeIdx.load(std::memory_order_acquire)) return false;
-        v = items[r & static_cast<size_t>(N - 1)];
+        v = items[r & (N - 1)];
         readIdx.store(r + 1, std::memory_order_release);
         return true;
     }
