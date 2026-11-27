@@ -17,9 +17,10 @@ code of this build is in Perde-1.0.0-source.zip. VST is a trademark of Steinberg
 TXT
 (cd build/package && zip -qr -FS "../../dist/Perde-$VER-Windows-x64.zip" "Perde-$VER-Windows-x64")
 git -C .. archive --format=zip --prefix="Perde-$VER-source/" -o "perde/dist/Perde-$VER-source.zip" HEAD:perde
-# self-check: the expected files are inside
-unzip -l "dist/Perde-$VER-Windows-x64.zip" | grep -q "Perde.vst3/Contents/x86_64-win/Perde.vst3"
-unzip -l "dist/Perde-$VER-Windows-x64.zip" | grep -q "Perde.exe"
-unzip -l "dist/Perde-$VER-Windows-x64.zip" | grep -q "KURULUM.md"
-unzip -l "dist/Perde-$VER-source.zip" | grep -q "core/src/Engine.cpp"
+# self-check: the expected files are inside (grep reads everything, so pipefail sees no SIGPIPE)
+has() { unzip -Z1 "$1" | grep -F "$2" > /dev/null || { echo "missing $2 in $1"; exit 1; }; }
+has "dist/Perde-$VER-Windows-x64.zip" "Perde.vst3/Contents/x86_64-win/Perde.vst3"
+has "dist/Perde-$VER-Windows-x64.zip" "Perde.exe"
+has "dist/Perde-$VER-Windows-x64.zip" "KURULUM.md"
+has "dist/Perde-$VER-source.zip" "core/src/Engine.cpp"
 ls -la dist
