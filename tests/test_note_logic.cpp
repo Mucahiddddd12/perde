@@ -217,3 +217,21 @@ TEST_CASE("notes: wide vibrato next to a semitone neighbour stays on its note", 
         REQUIRE(other == 0);
     }
 }
+
+TEST_CASE("notes: a one-frame voicing dropout keeps the correction", "[notes]") {
+    // A single unvoiced estimate inside a held note (breath noise, a consonant edge) must not restart
+    // the retune from zero; a real pause (> 30 ms) does.
+    auto nl = make(60, 40, 0);
+    std::vector<NoteResult> r;
+    for (int i = 0; i * kHop < 1.0; ++i) {
+        PitchEstimate e = voicedAt(57.3);
+        if (i == static_cast<int>(0.5 / kHop)) e.voiced = false;
+        r.push_back(nl.step(e));
+    }
+    const size_t gap = static_cast<size_t>(0.5 / kHop);
+    const float before = r[gap - 1].outputMidi - r[gap - 1].inputMidi;
+    const float after = r[gap + 1].outputMidi - r[gap + 1].inputMidi;
+    INFO("correction before " << before << " after " << after);
+    REQUIRE(std::fabs(before) > 0.25f);
+    REQUIRE(std::fabs(after - before) < 0.02f);
+}

@@ -18,7 +18,7 @@ juce_add_plugin(Perde
   IS_MIDI_EFFECT FALSE
   EDITOR_WANTS_KEYBOARD_FOCUS FALSE
   COPY_PLUGIN_AFTER_BUILD FALSE
-  VST3_CATEGORIES Fx Pitch_Shift
+  VST3_CATEGORIES Fx "Pitch Shift"
   VST3_AUTO_MANIFEST ${PERDE_VST3_MANIFEST})
 
 file(GLOB_RECURSE PERDE_PLUGIN_SOURCES CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/Source/*.cpp)
@@ -42,7 +42,8 @@ target_link_libraries(Perde
 
 if(PERDE_BUILD_TESTS)
   add_executable(perde_plugin_tests ${CMAKE_CURRENT_SOURCE_DIR}/../tests/test_plugin.cpp
-    ${CMAKE_CURRENT_SOURCE_DIR}/../tests/support/SignalGen.cpp ${CMAKE_CURRENT_SOURCE_DIR}/../tests/support/Analysis.cpp)
+    ${CMAKE_CURRENT_SOURCE_DIR}/../tests/support/SignalGen.cpp ${CMAKE_CURRENT_SOURCE_DIR}/../tests/support/Analysis.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/../tests/support/AllocTrap.cpp)
   # JUCE module headers only (the module code is already compiled into the Perde shared-code library)
   target_include_directories(perde_plugin_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../tests ${juce_SOURCE_DIR}/modules)
   target_link_libraries(perde_plugin_tests PRIVATE Perde perde_core Catch2::Catch2WithMain)

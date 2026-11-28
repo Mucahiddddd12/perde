@@ -58,25 +58,38 @@ juce::AudioProcessorValueTreeState::ParameterLayout createParameterLayout() {
     return l;
 }
 
-EngineParams toEngineParams(const juce::AudioProcessorValueTreeState& s) {
-    auto raw = [&](const char* id) { return s.getRawParameterValue(id)->load(); };
+ParameterPointers::ParameterPointers(const juce::AudioProcessorValueTreeState& s) {
+    auto get = [&](const juce::String& id) {
+        auto* v = s.getRawParameterValue(id);
+        jassert(v != nullptr);
+        return v;
+    };
+    key = get(ids::key); scale = get(ids::scale); speed = get(ids::speed); transition = get(ids::transition);
+    humanize = get(ids::humanize); amount = get(ids::amount); formant = get(ids::formant); voice = get(ids::voice);
+    mode = get(ids::mode); reference = get(ids::reference); midiMode = get(ids::midiMode);
+    for (int pc = 0; pc < 12; ++pc) disable[pc] = get(ids::disable(pc));
+}
+
+EngineParams toEngineParams(const ParameterPointers& q) {
     EngineParams p;
-    p.notes.key = juce::jlimit(0, 11, static_cast<int>(raw(ids::key)));
-    p.notes.scale = static_cast<ScaleType>(juce::jlimit(0, static_cast<int>(ScaleType::Count) - 1, static_cast<int>(raw(ids::scale))));
-    p.notes.speedMs = raw(ids::speed);
-    p.notes.transitionMs = raw(ids::transition);
-    p.notes.humanize = raw(ids::humanize) / 100.0f;
-    p.notes.amount = raw(ids::amount) / 100.0f;
-    p.notes.referenceHz = raw(ids::reference);
-    p.notes.midiMode = static_cast<MidiMode>(juce::jlimit(0, 2, static_cast<int>(raw(ids::midiMode))));
+    p.notes.key = juce::jlimit(0, 11, static_cast<int>(q.key->load()));
+    p.notes.scale = static_cast<ScaleType>(juce::jlimit(0, static_cast<int>(ScaleType::Count) - 1, static_cast<int>(q.scale->load())));
+    p.notes.speedMs = q.speed->load();
+    p.notes.transitionMs = q.transition->load();
+    p.notes.humanize = q.humanize->load() / 100.0f;
+    p.notes.amount = q.amount->load() / 100.0f;
+    p.notes.referenceHz = q.reference->load();
+    p.notes.midiMode = static_cast<MidiMode>(juce::jlimit(0, 2, static_cast<int>(q.midiMode->load())));
     uint16_t mask = 0;
     for (int pc = 0; pc < 12; ++pc)
-        if (s.getRawParameterValue(ids::disable(pc))->load() > 0.5f) mask = static_cast<uint16_t>(mask | (1u << pc));
+        if (q.disable[pc]->load() > 0.5f) mask = static_cast<uint16_t>(mask | (1u << pc));
     p.notes.disabledMask = mask;
-    p.voice = static_cast<VoiceType>(juce::jlimit(0, 4, static_cast<int>(raw(ids::voice))));
-    p.mode = static_cast<QualityMode>(juce::jlimit(0, 1, static_cast<int>(raw(ids::mode))));
-    p.formantPreserve = raw(ids::formant) > 0.5f;
+    p.voice = static_cast<VoiceType>(juce::jlimit(0, 4, static_cast<int>(q.voice->load())));
+    p.mode = static_cast<QualityMode>(juce::jlimit(0, 1, static_cast<int>(q.mode->load())));
+    p.formantPreserve = q.formant->load() > 0.5f;
     return p;
 }
+
+EngineParams toEngineParams(const juce::AudioProcessorValueTreeState& s) { return toEngineParams(ParameterPointers(s)); }
 
 } // namespace perde

@@ -16,6 +16,11 @@ PerdeAudioProcessor::PerdeAudioProcessor()
 
 PerdeAudioProcessor::~PerdeAudioProcessor() { stopTimer(); }
 
+double PerdeAudioProcessor::getTailLengthSeconds() const {
+    const double sr = getSampleRate() > 0 ? getSampleRate() : 44100.0;
+    return Engine::latencyFor(sr, VoiceType::Instrument, QualityMode::Mix) / sr + 0.05;
+}
+
 bool PerdeAudioProcessor::isBusesLayoutSupported(const BusesLayout& layouts) const {
     const auto in = layouts.getMainInputChannelSet(), out = layouts.getMainOutputChannelSet();
     if (in != out) return false;
@@ -49,7 +54,7 @@ void PerdeAudioProcessor::run(juce::AudioBuffer<float>& buffer, bool bypassed) {
     const int inCh = getTotalNumInputChannels(), outCh = getTotalNumOutputChannels();
     for (int c = inCh; c < outCh; ++c) buffer.clear(c, 0, buffer.getNumSamples());
     if (!prepared) return;
-    EngineParams p = toEngineParams(apvts);
+    EngineParams p = toEngineParams(params);
     if (bypassed) p.notes.amount = 0.0f;   // delayed, unprocessed signal keeps the reported latency
     dsp.setParams(p);
     pendingLatency.store(dsp.latencySamples());

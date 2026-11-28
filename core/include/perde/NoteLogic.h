@@ -53,6 +53,7 @@ private:
     float lastIn = 0;                     ///< previous voiced input pitch (MIDI)
     float centre = 0;                     ///< input smoothed over ~a vibrato half-cycle (MIDI)
     double heldSeconds = 0;
+    double unvoicedSeconds = 0;
     bool wasVoiced = false;
 };
 

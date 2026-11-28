@@ -258,6 +258,7 @@ void PerdeAudioProcessorEditor::timerCallback() { refresh(); }
 void PerdeAudioProcessorEditor::refresh() {
     useWorkingRenderer();   // the window's peer may appear after the editor is added
     pumpTelemetry();
+    keyboard.syncWithParameters();   // host automation / preset loads repaint the keys here
     // graph grid follows the target notes (scale minus switched-off notes)
     uint16_t mask = keyboard.scaleMaskNow();
     for (int pc = 0; pc < 12; ++pc)

@@ -8,20 +8,16 @@
 namespace perde::ui {
 using namespace juce;
 
-NoteKeyboard::NoteKeyboard(AudioProcessorValueTreeState& s) : apvts(s) {
-    apvts.addParameterListener(ids::key, this);
-    apvts.addParameterListener(ids::scale, this);
-    for (int pc = 0; pc < 12; ++pc) apvts.addParameterListener(ids::disable(pc), this);
-}
+NoteKeyboard::NoteKeyboard(AudioProcessorValueTreeState& s) : apvts(s) {}
 
-NoteKeyboard::~NoteKeyboard() {
-    apvts.removeParameterListener(ids::key, this);
-    apvts.removeParameterListener(ids::scale, this);
-    for (int pc = 0; pc < 12; ++pc) apvts.removeParameterListener(ids::disable(pc), this);
-}
-
-void NoteKeyboard::parameterChanged(const String&, float) {
-    MessageManager::callAsync([safe = Component::SafePointer<NoteKeyboard>(this)] { if (safe) safe->repaint(); });
+void NoteKeyboard::syncWithParameters() {
+    uint32_t disabled = 0;
+    for (int pc = 0; pc < 12; ++pc)
+        if (apvts.getRawParameterValue(ids::disable(pc))->load() > 0.5f) disabled |= 1u << pc;
+    const uint32_t key = (uint32_t)jlimit(0, 11, (int)apvts.getRawParameterValue(ids::key)->load());
+    const uint32_t sc = (uint32_t)jlimit(0, 255, (int)apvts.getRawParameterValue(ids::scale)->load());
+    const uint32_t now = key | (sc << 4) | (disabled << 12);
+    if (now != shown) { shown = now; repaint(); }
 }
 
 uint16_t NoteKeyboard::scaleMaskNow() const {

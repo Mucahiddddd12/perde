@@ -55,8 +55,9 @@ edilmez, büyük kaydırmalarda ses rengi biraz değişir.
 ## 4. Düğmeler
 
 - **Düzeltme hızı**: 0 ms = anında (robotik). Yükseldikçe doğal olur; 50 ms'nin üstünde vibrato korunur.
-- **Nota geçişi**: Hedef nota değişince düzeltilmiş sesin yeni notaya kayma süresi
-  (özellikle hızlı ayarlarda duyulur). Şarkıcının kendi nota atlamalarını yavaşlatmaz.
+- **Nota geçişi**: Hedef nota değişince, düzeltmenin notalar arasındaki sıçramasını bu süre boyunca
+  yumuşatır. Yalnızca hızlı ayarlarda (Robot, Pop Sıkı) duyulur: yavaş ayarlarda sıçrama zaten
+  yumuşaktır. Şarkıcının kendi nota atlamalarını yavaşlatmaz, oktav atlamalarında hiç kayma olmaz.
 - **Humanize**: Uzun tutulan notalarda düzeltmeyi yumuşatır, uzun notalar "düz çizgi" gibi duyulmaz.
 - **Miktar**: Düzeltmenin yüzde kaçı uygulansın.
 - **A4 referansı**: Akort referansı (normalde 440 Hz).

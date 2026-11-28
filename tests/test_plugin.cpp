@@ -1,10 +1,12 @@
 #include <catch2/catch_test_macros.hpp>
 
 #include <cmath>
+#include <thread>
 #include <vector>
 
 #include "PluginProcessor.h"
 #include "Parameters.h"
+#include "support/AllocTrap.h"
 #include "support/Analysis.h"
 #include "support/SignalGen.h"
 
@@ -156,4 +158,83 @@ TEST_CASE("plugin: bypass keeps the latency", "[plugin]") {
     }
     const int L = p.getLatencySamples();
     for (size_t i = 12000; i + L < out.size() - 512; ++i) REQUIRE(std::fabs(out[i + L] - x[i]) < 1e-5f);
+}
+
+TEST_CASE("plugin: the audio thread never allocates", "[plugin]") {
+    // processBlock with MIDI, automation between blocks, structural changes (voice, mode) and bypass.
+    Juce j;
+    PerdeAudioProcessor p;
+    p.prepareToPlay(48000.0, 512);
+    const auto x = test::vowel(48000.0, test::steadyVowel(220.0, 2.0));
+    juce::AudioBuffer<float> buf(2, 512);
+    juce::MidiBuffer midi;
+    midi.ensureSize(64);
+    auto block = [&](size_t pos, bool bypass) {
+        for (int c = 0; c < 2; ++c) buf.copyFrom(c, 0, x.data() + pos, 512);
+        if (bypass) p.processBlockBypassed(buf, midi); else p.processBlock(buf, midi);
+    };
+    for (size_t pos = 0; pos + 512 <= 24000; pos += 512) block(pos, false);   // warm up
+    long worst = 0;
+    int i = 0;
+    for (size_t pos = 24000; pos + 512 <= x.size(); pos += 512, ++i) {
+        setParam(p, ids::speed, static_cast<float>(i % 200));
+        setParam(p, ids::disable(i % 12), static_cast<float>(i % 2));
+        if (i % 40 == 10) setParam(p, ids::voice, static_cast<float>((i / 40) % 5));
+        if (i % 40 == 30) setParam(p, ids::mode, static_cast<float>((i / 40) % 2));
+        midi.clear();
+        if (i % 16 == 0) midi.addEvent(juce::MidiMessage::noteOn(1, 57, (juce::uint8)100), 0);
+        if (i % 16 == 8) midi.addEvent(juce::MidiMessage::noteOff(1, 57), 0);
+        test::armAllocTrap(true);
+        block(pos, i % 25 == 0);
+        test::armAllocTrap(false);
+        worst = std::max(worst, test::allocationsWhileArmed());
+    }
+    INFO("allocations in the worst block: " << worst);
+    REQUIRE(worst == 0);
+}
+
+TEST_CASE("plugin: host automation with the editor open does not allocate", "[plugin]") {
+    // Hosts may set parameters from the audio thread; nothing listening may allocate there.
+    Juce j;
+    PerdeAudioProcessor p;
+    p.prepareToPlay(48000.0, 512);
+    std::unique_ptr<juce::AudioProcessorEditor> ed(p.createEditor());
+    REQUIRE(ed != nullptr);
+    auto* key = p.apvts.getParameter(ids::key);
+    auto* scale = p.apvts.getParameter(ids::scale);
+    auto* off = p.apvts.getParameter(ids::disable(4));
+    long worst = 0;
+    std::thread audio([&] {   // not the message thread, as in a host
+        for (int i = 1; i <= 20; ++i) {
+            const float k = key->convertTo0to1(static_cast<float>(i % 12)), sc = scale->convertTo0to1(static_cast<float>(i % 5));
+            test::armAllocTrap(true);
+            key->setValueNotifyingHost(k);
+            scale->setValueNotifyingHost(sc);
+            off->setValueNotifyingHost(static_cast<float>(i % 2));
+            test::armAllocTrap(false);
+            worst = std::max(worst, test::allocationsWhileArmed());
+        }
+    });
+    audio.join();
+    INFO("allocations per automation burst: " << worst);
+    REQUIRE(worst == 0);
+    ed.reset();
+}
+
+TEST_CASE("plugin: tail covers the latency so smart-disable keeps the last note", "[plugin]") {
+    // Hosts that sleep silent plugins (FL Studio smart disable) wait for the tail; the corrected
+    // audio comes out latency samples after the input stops.
+    Juce j;
+    PerdeAudioProcessor p;
+    for (const int mode : {0, 1})
+        for (const int voice : {0, 3, 4}) {
+            setParam(p, ids::mode, static_cast<float>(mode));
+            setParam(p, ids::voice, static_cast<float>(voice));
+            p.prepareToPlay(44100.0, 512);
+            std::vector<float> out;
+            processSignal(p, std::vector<float>(4096, 0.0f), out, 512);   // engine picks up the parameters
+            const double need = static_cast<double>(p.engineLatency()) / 44100.0;
+            INFO("mode " << mode << " voice " << voice << " latency " << need << " s, tail " << p.getTailLengthSeconds() << " s");
+            REQUIRE(p.getTailLengthSeconds() >= need + 0.01);
+        }
 }

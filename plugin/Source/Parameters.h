@@ -24,7 +24,17 @@ namespace perde {
 /** The full parameter layout. */
 juce::AudioProcessorValueTreeState::ParameterLayout createParameterLayout();
 
-/** Reads the current parameter values into engine parameters. Real-time safe. */
+/** The raw value of every parameter, looked up once (by name) off the audio thread. */
+struct ParameterPointers {
+    explicit ParameterPointers(const juce::AudioProcessorValueTreeState& state);
+    std::atomic<float> *key, *scale, *speed, *transition, *humanize, *amount, *formant, *voice, *mode, *reference, *midiMode;
+    std::atomic<float>* disable[12];
+};
+
+/** Reads the current parameter values into engine parameters. Real-time safe: no lookups, no allocation. */
+EngineParams toEngineParams(const ParameterPointers& p);
+
+/** Same, looking the parameters up by name (allocates; not for the audio thread). */
 EngineParams toEngineParams(const juce::AudioProcessorValueTreeState& state);
 
 /** Note names C .. B and the scale / voice / mode / MIDI-mode choice lists (as shown in the host). */

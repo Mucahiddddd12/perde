@@ -26,7 +26,9 @@ public:
     bool acceptsMidi() const override { return true; }
     bool producesMidi() const override { return false; }
     bool isMidiEffect() const override { return false; }
-    double getTailLengthSeconds() const override { return 0.0; }
+    /** The worst-case latency (any voice/mode) plus 50 ms: hosts that sleep silent plugins
+        (FL Studio smart disable) must keep running until the delayed last note has come out. */
+    double getTailLengthSeconds() const override;
 
     int getNumPrograms() override;
     int getCurrentProgram() override { return currentProgram; }
@@ -45,6 +47,7 @@ public:
     void updateHostLatency();
 
     juce::AudioProcessorValueTreeState apvts;
+    const perde::ParameterPointers params{apvts};   // cached raw values for the audio thread
 
 private:
     void timerCallback() override;

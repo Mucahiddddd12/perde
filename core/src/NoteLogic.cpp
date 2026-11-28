@@ -7,6 +7,7 @@ namespace perde {
 namespace {
 constexpr float kHysteresis = 0.18f;      // semitones beyond the midpoint before switching notes
 constexpr float kFarPast = 0.45f;         // this far past the midpoint, a switch is immediate (a sung step)
+constexpr double kDropoutSeconds = 0.030; // unvoiced time that ends a note
 constexpr float kCentreMs = 50.0f;        // vibrato-centre smoothing; a nearer switch waits for the centre
                                           // (keeps vibrato up to about +-0.75 semitone on one note)
 constexpr float kHumanizeMaxMs = 250.0f;  // extra retune time on fully sustained notes
@@ -66,11 +67,14 @@ float NoteLogic::alpha(float tauMs) const {
 NoteResult NoteLogic::step(const PitchEstimate& e) {
     NoteResult r;
     if (!e.voiced || !(e.hz > 0.0f) || !std::isfinite(e.hz)) {
-        reset();
+        // Short dropouts inside a note keep the state; only a real pause starts the next note afresh.
+        unvoicedSeconds += hop;
+        if (unvoicedSeconds > kDropoutSeconds) reset();
         r.voiced = false;
         r.ratio = 1.0f;
         return r;
     }
+    unvoicedSeconds = 0.0;
     const float ref = std::clamp(params.referenceHz, 400.0f, 480.0f);
     const float in = 69.0f + 12.0f * std::log2(e.hz / ref);
     r.inputMidi = in;
