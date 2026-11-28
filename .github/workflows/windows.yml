@@ -42,3 +42,15 @@ jobs:
         with:
           name: Perde-release
           path: dist/*
+      # Evidence that the editor draws on a real Windows desktop (not gating: the runner's desktop
+      # session is outside our control).
+      - name: Editor screenshot (real Windows)
+        continue-on-error: true
+        shell: pwsh
+        run: ./scripts/screenshot_windows.ps1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Perde-windows-screenshot
+          path: qa-windows/*
+          if-no-files-found: ignore

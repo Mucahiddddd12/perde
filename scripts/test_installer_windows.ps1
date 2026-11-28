@@ -31,9 +31,16 @@ $deps = dumpbin /nologo /dependents $dll | Out-String
 Write-Host $deps
 if ($deps -match '(?i)(vcruntime|msvcp)\d*\.dll') { throw 'installed plugin needs the Visual C++ redistributable' }
 
-Write-Host 'pluginval on the installed copy'
-& $Pluginval --strictness-level 10 --validate-in-process --validate $vst3
-if ($LASTEXITCODE -ne 0) { throw "pluginval failed on the installed plugin ($LASTEXITCODE)" }
+Write-Host 'pluginval on the installed copy (GUI tests included: this is a real Windows desktop)'
+# pluginval is a GUI-subsystem program: PowerShell's & neither waits for it nor sets $LASTEXITCODE,
+# so start it explicitly, wait, and read its exit code and output.
+$pvLog = Join-Path ($env:RUNNER_TEMP ?? $env:TEMP) 'pluginval-installed.log'
+$pvArgs = '--strictness-level', '10', '--validate-in-process', '--timeout-ms', '120000', '--validate', "`"$vst3`""
+$pv = Start-Process (Resolve-Path $Pluginval).Path -ArgumentList $pvArgs -Wait -PassThru -NoNewWindow -RedirectStandardOutput $pvLog
+Get-Content $pvLog | Write-Host
+if ($pv.ExitCode -ne 0) { throw "pluginval failed on the installed plugin (exit $($pv.ExitCode))" }
+if (-not (Select-String -Path $pvLog -Pattern 'SUCCESS' -Quiet)) { throw 'pluginval did not report SUCCESS' }
+if (Select-String -Path $pvLog -Pattern 'Num plugins found: 0' -Quiet) { throw 'pluginval found no plugin' }
 
 Write-Host 'Uninstalling silently'
 # _?= runs the uninstaller in place, so Start-Process -Wait really waits for it.
