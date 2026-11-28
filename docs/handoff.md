@@ -80,7 +80,9 @@ Sürekli geçerli kısıtlar (önceki sohbetten):
 | Bağımsız uygulama (`Perde.exe`) dağıtılmıyor; hâlâ derleniyor, CI ekran görüntüsünde kullanılıyor | 1.0.0'da eklenti sanıldı |
 | Kurucu: klasör ve bileşen sayfası yok; VST3 her zaman `C:\Program Files\Common Files\VST3`'e | Karışıklığı önlemek |
 | Test vokalleri: VocalSet (Zenodo 1442513, CC BY 4.0) ve kullanıcının Frank Ocean "Lost" acapella'sı, yalnızca yerel | YouTube indirmeyi bu makineden engelliyor |
-| Satış: karar yok, kişisel kullanım (JUCE AGPLv3) | Design §10 |
+| Dağıtım: ücretsiz, isteğe bağlı bağış, **kapalı kod**; JUCE 9 **Starter** lisansı (ücretsiz, yıllık gelir/fon sınırı 20.000 $, bireyde bağış/sponsorluk/reklam dahil); sınır aşılırsa Indie (40 $/ay ya da 800 $ kalıcı) ya da iPlug2'ye geçiş | Kullanıcı (2026-11-28): "juce'da herhangi bir ödeme yapmama gerek yoksa ve kodlar açık kaynak değilse juce'da kalabilirim" |
+| JUCE ile iPlug2'yi aynı anda sürdürmek yok | İki katı iş, kullanıcıya farkı yok; ses motoru JUCE'siz kalıyor, gerekirse geçiş ucuz |
+| Arayüz yenilenecek (kullanıcı tasarımı beğenmedi); JUCE içinde | Ses kalitesi ve FL Studio'da çalışma onaylandı: "tamamdır çalışıyor ve kalitesi güzel. ancak gui tasarımı hoşuma gitmedi" |
 | Aktarım dosyası `docs/handoff.md` olarak depoda | Kullanıcı: "sakla" |
 
 ## 7. Changed / rejected
@@ -196,13 +198,14 @@ Teslim yöntemi (her yeni sürümde):
 4. Artefakttaki `Perde-<sürüm>-Kurulum.zip` dosyasını (içinde yalnızca Kurulum.exe) ve `installer-1-welcome.png` görüntüsünü `SendUserFile` ile gönder.
 
 ## 11. Next steps
-1. **Next action:** Kullanıcıdan Perde 1.0.1'in FL Studio denemesinin sonucunu al ve bildirdiği sorunları düzelt. Bakılacaklar: kurulum, Find installed plugins + yıldız, ses kalitesi, Kayıt ve Miks modlarında gecikme, MIDI.
+1. **Next action:** Arayüz yenileme: önce `design:design-critique` ile şu anki arayüzü incele (`docs/qa/editor-windows-real.png`), sonra `frontend-design` ile 2–3 görsel yön taslağını Artifact sayfası olarak kullanıcıya göster; seçileni JUCE'de uygula. (Perde 1.0.2 FL Studio'da çalışıyor, ses kalitesi onaylandı.)
 2. Ertelenen küçük bulguları (#7, #8, #14) düzelt; her düzeltmede önce başarısız olan bir test yaz.
 3. Yeni sürümü 10. bölümdeki teslim yöntemiyle gönder; test-report'u güncelle.
 
 ## 12. Open questions ⚠️
 - FL Studio denemesi nasıl geçti? (Bekleniyor: Perde listede çıktı mı, ses kalitesi, gecikme, MIDI.)
-- Satış veya dağıtım düşünülüyor mu? (Şimdilik kişisel kullanım; satış JUCE lisansının incelenmesini gerektirir. Acil değil.)
+- Depo `Mucahiddddd12/perde` hâlâ herkese açık (2026-11-28 kontrolü): kapalı kod için kullanıcı Settings → General → Danger Zone → Change visibility → Private yapmalı. Yapıldı mı?
+- Arayüz için beğendiği bir eklenti görünümü var mı? (sorulacak)
 
 ## 13. Re-attach checklist
 - [ ] `Mucahiddddd12/perde` deposu: yeni Claude Code oturumuna kaynak olarak eklenmeli (kod, belgeler ve bu dosya orada).

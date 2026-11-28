@@ -1,5 +1,5 @@
 Perde - real-time vocal pitch correction (VST3), Windows x64.
+Copyright (c) Perde Audio. All rights reserved. Free to use; donations welcome.
 
-Built with the JUCE framework (https://juce.com), used here under the AGPLv3. The complete source
-code of this build is in the matching Perde-<version>-source.zip.
-VST is a trademark of Steinberg Media Technologies GmbH.
+Built with the JUCE framework (https://juce.com) under the JUCE 9 End User Licence Agreement
+(Starter licence). VST is a trademark of Steinberg Media Technologies GmbH.
