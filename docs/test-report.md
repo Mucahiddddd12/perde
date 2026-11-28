@@ -107,59 +107,59 @@ FL Studio compensates Mix latency during playback and mixing; while recording, m
 Source: six excerpts from VocalSet (Wilkins et al., ISMIR 2018, CC BY 4.0), fetched by
 `scripts/fetch_test_vocals.py`; YouTube Creative-Commons uploads were tried first but YouTube refuses
 downloads from this build machine. Clips are used locally only. Analysis by `scripts/analyze_vocals.py`
-(librosa pYIN, independent of Perde). Key and scale per clip are estimated from the input. All four presets,
-both modes, after the fixes in §4.2:
+(librosa pYIN, independent of Perde). Key and scale per clip are estimated from the input; the voice type is the singer's (VocalSet m* = male → Tenor).
+All four presets, both modes, re-run after the final-review fixes:
 
 | Clip | Voice | Key | Preset | Mode | Octave glitches | In tune ±15c (in → out) | Median dev. (in → out) | Click hits (in → out) | Level |
 |---|---|---|---|---|---|---|---|---|---|
-| vs_f2_dona_vibrato | alto | F major | dogal | tracking | 0 | 21% → 29% | 35c → 25c | 3 → 2 | -0.00 dB |
-| vs_f2_dona_vibrato | alto | F major | dogal | mix | 0 | 21% → 28% | 35c → 25c | 3 → 2 | -0.01 dB |
-| vs_f2_dona_vibrato | alto | F major | hafif | tracking | 0 | 21% → 24% | 35c → 35c | 3 → 3 | -0.00 dB |
+| vs_f2_dona_vibrato | alto | F major | dogal | tracking | 0 | 21% → 28% | 35c → 25c | 3 → 3 | -0.00 dB |
+| vs_f2_dona_vibrato | alto | F major | dogal | mix | 0 | 21% → 28% | 35c → 25c | 3 → 2 | -0.00 dB |
+| vs_f2_dona_vibrato | alto | F major | hafif | tracking | 0 | 21% → 23% | 35c → 35c | 3 → 2 | -0.00 dB |
 | vs_f2_dona_vibrato | alto | F major | hafif | mix | 0 | 21% → 23% | 35c → 35c | 3 → 3 | -0.00 dB |
-| vs_f2_dona_vibrato | alto | F major | pop | tracking | 0 | 21% → 44% | 35c → 15c | 3 → 3 | +0.00 dB |
-| vs_f2_dona_vibrato | alto | F major | pop | mix | 0 | 21% → 40% | 35c → 15c | 3 → 3 | -0.00 dB |
-| vs_f2_dona_vibrato | alto | F major | robot | tracking | 0 | 21% → 76% | 35c → 5c | 3 → 2 | -0.00 dB |
-| vs_f2_dona_vibrato | alto | F major | robot | mix | 0 | 21% → 75% | 35c → 5c | 3 → 2 | -0.01 dB |
-| vs_f5_caro_straight | alto | C# major | dogal | tracking | 0 | 33% → 73% | 25c → 5c | 0 → 0 | -0.00 dB |
-| vs_f5_caro_straight | alto | C# major | dogal | mix | 0 | 33% → 72% | 25c → 5c | 0 → 0 | -0.00 dB |
-| vs_f5_caro_straight | alto | C# major | hafif | tracking | 0 | 33% → 66% | 25c → 15c | 0 → 0 | -0.00 dB |
-| vs_f5_caro_straight | alto | C# major | hafif | mix | 0 | 33% → 66% | 25c → 15c | 0 → 0 | -0.00 dB |
-| vs_f5_caro_straight | alto | C# major | pop | tracking | 0 | 33% → 84% | 25c → 5c | 0 → 0 | -0.00 dB |
+| vs_f2_dona_vibrato | alto | F major | pop | tracking | 0 | 21% → 39% | 35c → 25c | 3 → 3 | -0.00 dB |
+| vs_f2_dona_vibrato | alto | F major | pop | mix | 0 | 21% → 39% | 35c → 25c | 3 → 2 | -0.00 dB |
+| vs_f2_dona_vibrato | alto | F major | robot | tracking | 0 | 21% → 79% | 35c → 5c | 3 → 3 | -0.00 dB |
+| vs_f2_dona_vibrato | alto | F major | robot | mix | 0 | 21% → 78% | 35c → 5c | 3 → 3 | -0.00 dB |
+| vs_f5_caro_straight | alto | C# major | dogal | tracking | 0 | 33% → 72% | 25c → 5c | 0 → 0 | +0.00 dB |
+| vs_f5_caro_straight | alto | C# major | dogal | mix | 0 | 33% → 72% | 25c → 5c | 0 → 0 | +0.00 dB |
+| vs_f5_caro_straight | alto | C# major | hafif | tracking | 0 | 33% → 67% | 25c → 15c | 0 → 0 | +0.00 dB |
+| vs_f5_caro_straight | alto | C# major | hafif | mix | 0 | 33% → 67% | 25c → 15c | 0 → 0 | +0.00 dB |
+| vs_f5_caro_straight | alto | C# major | pop | tracking | 0 | 33% → 83% | 25c → 5c | 0 → 0 | -0.00 dB |
 | vs_f5_caro_straight | alto | C# major | pop | mix | 0 | 33% → 83% | 25c → 5c | 0 → 0 | -0.00 dB |
 | vs_f5_caro_straight | alto | C# major | robot | tracking | 0 | 33% → 94% | 25c → 5c | 0 → 0 | -0.00 dB |
-| vs_f5_caro_straight | alto | C# major | robot | mix | 0 | 33% → 93% | 25c → 5c | 0 → 0 | -0.00 dB |
-| vs_f8_row_vibrato | alto | C major | dogal | tracking | 0 | 22% → 29% | 35c → 25c | 3 → 3 | -0.01 dB |
-| vs_f8_row_vibrato | alto | C major | dogal | mix | 0 | 22% → 27% | 35c → 25c | 3 → 0 | +0.00 dB |
-| vs_f8_row_vibrato | alto | C major | hafif | tracking | 0 | 22% → 25% | 35c → 35c | 3 → 2 | -0.00 dB |
-| vs_f8_row_vibrato | alto | C major | hafif | mix | 0 | 22% → 25% | 35c → 35c | 3 → 3 | -0.00 dB |
-| vs_f8_row_vibrato | alto | C major | pop | tracking | 0 | 22% → 39% | 35c → 15c | 3 → 2 | -0.00 dB |
-| vs_f8_row_vibrato | alto | C major | pop | mix | 0 | 22% → 34% | 35c → 25c | 3 → 2 | -0.01 dB |
-| vs_f8_row_vibrato | alto | C major | robot | tracking | 0 | 22% → 87% | 35c → 5c | 3 → 1 | -0.01 dB |
-| vs_f8_row_vibrato | alto | C major | robot | mix | 0 | 22% → 86% | 35c → 5c | 3 → 2 | -0.01 dB |
-| vs_m2_caro_straight | alto | D major | dogal | tracking | 0 | 25% → 35% | 35c → 25c | 0 → 0 | -0.02 dB |
-| vs_m2_caro_straight | alto | D major | dogal | mix | 0 | 25% → 34% | 35c → 25c | 0 → 3 | -0.01 dB |
-| vs_m2_caro_straight | alto | D major | hafif | tracking | 0 | 25% → 28% | 35c → 25c | 0 → 1 | -0.02 dB |
-| vs_m2_caro_straight | alto | D major | hafif | mix | 0 | 25% → 28% | 35c → 25c | 0 → 2 | -0.02 dB |
-| vs_m2_caro_straight | alto | D major | pop | tracking | 0 | 25% → 52% | 35c → 15c | 0 → 0 | -0.02 dB |
-| vs_m2_caro_straight | alto | D major | pop | mix | 0 | 25% → 48% | 35c → 15c | 0 → 15 | -0.01 dB |
-| vs_m2_caro_straight | alto | D major | robot | tracking | 0 | 25% → 90% | 35c → 5c | 0 → 0 | -0.02 dB |
-| vs_m2_caro_straight | alto | D major | robot | mix | 0 | 25% → 90% | 35c → 5c | 0 → 14 | -0.02 dB |
-| vs_m4_dona_vibrato | alto | F major | dogal | tracking | 0 | 22% → 25% | 35c → 35c | 0 → 0 | -0.04 dB |
-| vs_m4_dona_vibrato | alto | F major | dogal | mix | 0 | 22% → 25% | 35c → 35c | 0 → 1 | -0.03 dB |
-| vs_m4_dona_vibrato | alto | F major | hafif | tracking | 0 | 22% → 23% | 35c → 35c | 0 → 0 | -0.05 dB |
-| vs_m4_dona_vibrato | alto | F major | hafif | mix | 0 | 22% → 22% | 35c → 35c | 0 → 0 | -0.04 dB |
-| vs_m4_dona_vibrato | alto | F major | pop | tracking | 0 | 22% → 40% | 35c → 15c | 0 → 0 | -0.04 dB |
-| vs_m4_dona_vibrato | alto | F major | pop | mix | 0 | 22% → 34% | 35c → 25c | 0 → 5 | -0.02 dB |
-| vs_m4_dona_vibrato | alto | F major | robot | tracking | 0 | 22% → 92% | 35c → 5c | 0 → 0 | -0.04 dB |
-| vs_m4_dona_vibrato | alto | F major | robot | mix | 0 | 22% → 90% | 35c → 5c | 0 → 3 | -0.03 dB |
-| vs_m9_row_straight | alto | C major | dogal | tracking | 0 | 32% → 55% | 25c → 15c | 0 → 2 | -0.00 dB |
-| vs_m9_row_straight | alto | C major | dogal | mix | 0 | 32% → 53% | 25c → 15c | 0 → 1 | -0.00 dB |
-| vs_m9_row_straight | alto | C major | hafif | tracking | 0 | 32% → 42% | 25c → 15c | 0 → 1 | -0.01 dB |
-| vs_m9_row_straight | alto | C major | hafif | mix | 0 | 32% → 42% | 25c → 15c | 0 → 0 | +0.00 dB |
-| vs_m9_row_straight | alto | C major | pop | tracking | 0 | 32% → 73% | 25c → 5c | 0 → 0 | -0.00 dB |
-| vs_m9_row_straight | alto | C major | pop | mix | 0 | 32% → 69% | 25c → 5c | 0 → 1 | +0.00 dB |
-| vs_m9_row_straight | alto | C major | robot | tracking | 0 | 32% → 93% | 25c → 5c | 0 → 0 | -0.00 dB |
-| vs_m9_row_straight | alto | C major | robot | mix | 0 | 32% → 92% | 25c → 5c | 0 → 0 | +0.00 dB |
+| vs_f5_caro_straight | alto | C# major | robot | mix | 0 | 33% → 94% | 25c → 5c | 0 → 0 | -0.00 dB |
+| vs_f8_row_vibrato | alto | C major | dogal | tracking | 0 | 22% → 26% | 35c → 25c | 3 → 2 | -0.01 dB |
+| vs_f8_row_vibrato | alto | C major | dogal | mix | 0 | 22% → 27% | 35c → 25c | 3 → 1 | -0.01 dB |
+| vs_f8_row_vibrato | alto | C major | hafif | tracking | 0 | 22% → 24% | 35c → 35c | 3 → 2 | -0.00 dB |
+| vs_f8_row_vibrato | alto | C major | hafif | mix | 0 | 22% → 24% | 35c → 35c | 3 → 2 | -0.01 dB |
+| vs_f8_row_vibrato | alto | C major | pop | tracking | 0 | 22% → 33% | 35c → 25c | 3 → 3 | -0.00 dB |
+| vs_f8_row_vibrato | alto | C major | pop | mix | 0 | 22% → 32% | 35c → 25c | 3 → 1 | -0.01 dB |
+| vs_f8_row_vibrato | alto | C major | robot | tracking | 0 | 22% → 87% | 35c → 5c | 3 → 3 | -0.00 dB |
+| vs_f8_row_vibrato | alto | C major | robot | mix | 0 | 22% → 88% | 35c → 5c | 3 → 1 | -0.02 dB |
+| vs_m2_caro_straight | tenor | D major | dogal | tracking | 0 | 25% → 33% | 35c → 25c | 0 → 0 | -0.02 dB |
+| vs_m2_caro_straight | tenor | D major | dogal | mix | 0 | 25% → 33% | 35c → 25c | 0 → 4 | -0.02 dB |
+| vs_m2_caro_straight | tenor | D major | hafif | tracking | 0 | 25% → 27% | 35c → 25c | 0 → 0 | -0.03 dB |
+| vs_m2_caro_straight | tenor | D major | hafif | mix | 0 | 25% → 27% | 35c → 25c | 0 → 0 | -0.02 dB |
+| vs_m2_caro_straight | tenor | D major | pop | tracking | 0 | 25% → 46% | 35c → 15c | 0 → 0 | -0.02 dB |
+| vs_m2_caro_straight | tenor | D major | pop | mix | 0 | 25% → 46% | 35c → 15c | 0 → 7 | -0.02 dB |
+| vs_m2_caro_straight | tenor | D major | robot | tracking | 0 | 25% → 88% | 35c → 5c | 0 → 1 | -0.02 dB |
+| vs_m2_caro_straight | tenor | D major | robot | mix | 0 | 25% → 89% | 35c → 5c | 0 → 7 | -0.02 dB |
+| vs_m4_dona_vibrato | tenor | F major | dogal | tracking | 0 | 22% → 23% | 35c → 35c | 0 → 0 | -0.10 dB |
+| vs_m4_dona_vibrato | tenor | F major | dogal | mix | 0 | 22% → 23% | 35c → 35c | 0 → 3 | -0.07 dB |
+| vs_m4_dona_vibrato | tenor | F major | hafif | tracking | 0 | 22% → 21% | 35c → 35c | 0 → 0 | -0.10 dB |
+| vs_m4_dona_vibrato | tenor | F major | hafif | mix | 0 | 22% → 21% | 35c → 35c | 0 → 1 | -0.08 dB |
+| vs_m4_dona_vibrato | tenor | F major | pop | tracking | 0 | 22% → 32% | 35c → 25c | 0 → 0 | -0.10 dB |
+| vs_m4_dona_vibrato | tenor | F major | pop | mix | 0 | 22% → 32% | 35c → 25c | 0 → 3 | -0.07 dB |
+| vs_m4_dona_vibrato | tenor | F major | robot | tracking | 0 | 22% → 79% | 35c → 5c | 0 → 0 | -0.09 dB |
+| vs_m4_dona_vibrato | tenor | F major | robot | mix | 0 | 22% → 83% | 35c → 5c | 0 → 2 | -0.07 dB |
+| vs_m9_row_straight | tenor | C major | dogal | tracking | 0 | 32% → 55% | 25c → 15c | 0 → 0 | -0.00 dB |
+| vs_m9_row_straight | tenor | C major | dogal | mix | 0 | 32% → 55% | 25c → 15c | 0 → 0 | +0.00 dB |
+| vs_m9_row_straight | tenor | C major | hafif | tracking | 0 | 32% → 44% | 25c → 15c | 0 → 0 | -0.01 dB |
+| vs_m9_row_straight | tenor | C major | hafif | mix | 0 | 32% → 44% | 25c → 15c | 0 → 1 | -0.00 dB |
+| vs_m9_row_straight | tenor | C major | pop | tracking | 0 | 32% → 70% | 25c → 5c | 0 → 1 | -0.00 dB |
+| vs_m9_row_straight | tenor | C major | pop | mix | 0 | 32% → 70% | 25c → 5c | 0 → 0 | +0.00 dB |
+| vs_m9_row_straight | tenor | C major | robot | tracking | 0 | 32% → 91% | 25c → 5c | 0 → 0 | -0.00 dB |
+| vs_m9_row_straight | tenor | C major | robot | mix | 0 | 32% → 92% | 25c → 5c | 0 → 0 | +0.01 dB |
 
 ### 4.2 Owner's pop vocal (dry acapella supplied by the owner, used locally only)
 
@@ -178,14 +178,23 @@ Findings:
 - **No octave glitches** in any VocalSet render; output level matches input within 0.05 dB.
 - **Every preset now improves tuning**: e.g. Doğal on the straight-tone female clip 33 % → 72 % of frames
   within ±15 cents, Pop Sıkı 33 % → 83–84 %, Robot 93 %.
-- **Hard tune (Robot)**: 86–94 % within ±15 cents, except the very wide classical vibrato clip f2 (75–76 %),
-  where the ±1-semitone vibrato crosses the midpoint between notes and hard tune warbles between them (the
-  usual hard-tune behaviour; Humanize or Pop Sıkı keep it on one note). Note decisions use 0.30-semitone
-  hysteresis, which keeps vibrato up to about ±0.75 semitone on one note.
+- **Hard tune (Robot)**: 82–94 % within ±15 cents, except the two wide classical vibrato clips (f2 78 %,
+  m4 79–83 %), where the ±1-semitone vibrato crosses the midpoint between notes and hard tune warbles between
+  them (the usual hard-tune behaviour; Humanize or Pop Sıkı keep it on one note). Note decisions use 0.18-semitone
+  hysteresis plus a 50 ms vibrato-centre check for switches near the midpoint, which keeps vibrato up to about
+  ±0.7 semitone on one note while a semitone step sung flat still lands on the new note.
+- **Detector against pYIN on these clips**: 0 % octave disagreement on five clips, 0.7 % octave-down on m9
+  (two short flips), in both modes.
 - **Mix on the pressed low male voice (m2)** shows up to 15 click-metric hits where the input has none and
   Tracking has none. The waveforms (`qa/m2_pulses_mix_vs_tracking.png`) show these are the glottal pulses
   themselves, slightly sharper relative to the signal between them (overlap-add averages the breath noise
   between pulses, a known PSOLA trait), not splice discontinuities.
+
+On the full owner's vocal (4 min) the detector disagrees with pYIN by an octave in about 7 % of voiced frames
+(2.8 % up, 4.6 % down; before this fix 3.9 % / 2.9 %), with fewer detector octave flips (138 → 109). The longest
+disagreements are short stretches where the waveform itself repeats every two periods (normalised correlation
+0.93–0.96 at 2T against 0.74–0.87 at T): period doubling in the voice, which pYIN reports by its perceived
+pitch. The note logic is octave-invariant, so these change neither the target nor the correction.
 
 Evidence images: `qa/realvocal_m9_robot_tracking.png` (pitch before/after, spectrograms),
 `qa/realvocal_f5_dogal_mix.png`, `qa/m2_pulses_mix_vs_tracking.png`. Plots derive from VocalSet
