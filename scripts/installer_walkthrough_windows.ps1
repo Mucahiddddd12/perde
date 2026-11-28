@@ -1,6 +1,6 @@
 # Runs the installer the way the owner does (double-click, no /S) on this Windows desktop:
 #   1. starts dist/Perde-*-Kurulum.exe and screenshots the welcome page ("Perde <ver> Kurulumu")
-#   2. presses Enter (İleri): the files are installed and the wizard moves to the finish page
+#   2. presses Enter (Kur): the files are installed and the wizard moves to the finish page
 #   3. screenshots the finish page, presses Enter (Bitir) and checks the wizard closed
 #   4. checks the VST3 is in C:\Program Files\Common Files\VST3
 # The plugin stays installed; test_installer_windows.ps1 then reinstalls silently and uninstalls.

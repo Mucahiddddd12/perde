@@ -1,6 +1,6 @@
 # active-memory handoff: Perde (Waves Tune Real-Time benzeri vokal perde düzeltme eklentisi)
 
-**Handoff #1** · 2026-11-28 · Lineage: #1 (2026-11-28): "Waves Autotune benzeri plugin" sohbeti (26–28 Kasım) Perde 1.0.0'ı yaptı; ikinci sohbet geçmişi devraldı ve kurulum sorununu 1.0.1 ile düzeltti (yalnızca VST3 kuran kurucu, gerçek Windows'ta test).
+**Handoff #1** · 2026-11-28 · Lineage: #1 (2026-11-28): "Waves Autotune benzeri plugin" sohbeti (26–28 Kasım) Perde 1.0.0'ı yaptı; ikinci sohbet geçmişi devraldı, kurulum sorununu 1.0.1 ve 1.0.2 ile düzeltti (yalnızca VST3 kuran "Kurulum" dosyası, gerçek Windows'ta çift tıklama testi).
 
 ## 0. Instructions for Claude (read first)
 
@@ -103,7 +103,8 @@ Sürekli geçerli kısıtlar (önceki sohbetten):
 **Sürüm ve dosyalar**
 | Öğe | Değer |
 |---|---|
-| Güncel sürüm | 1.0.1 (`CMakeLists.txt`: `project(Perde VERSION 1.0.1 ...)`) |
+| Güncel sürüm | 1.0.2 (`CMakeLists.txt`: `project(Perde VERSION 1.0.2 ...)`) |
+| 1.0.2 teslimi | `Perde-1.0.2-Kurulum.zip` (SHA-256 `3b3f7852a56050f4f10c69717e42da40e69361d85f296934a802dd1ee21105c5`), içinde yalnızca `Perde-1.0.2-Kurulum.exe` (SHA-256 `7f7fc2f45f7d883981a409d5dce4b247b673dfe1530593d8e4c4a28266620014`); CI run 46150560817 (commit `494e0e1`); kurulum penceresi başlığı "Perde 1.0.2 Kurulumu", düğmeler **Kur** ve **Bitir** |
 | Teslim edilen dosya | `Perde-1.0.1-Kurulum.zip` (SHA-256 `c966cca6985cbf41433ece2c8291054b992f92b2f3864e74e301f5189bcf050b`), içinde yalnızca `Perde-1.0.1-Setup.exe` |
 | Setup.exe | 1,932,783 bayt, SHA-256 `0bd3f790ab131eb756c1f9b705c5d2489104076bd79d3ac5e09cda26d065b2c1` |
 | CI çalıştırması | 46136711018 (commit `67a3427`), başarılı; artefaktlar `Perde-release` id 15260133270 ve `Perde-windows-screenshot` id 15260720464, son geçerlilik 2027-02-26 |
@@ -118,6 +119,8 @@ Sürekli geçerli kısıtlar (önceki sohbetten):
 | `d3262df` | NSIS yollarında `\` |
 | `67a3427` | pluginval'i bekle ve sonucunu kontrol et; Windows'ta pencere ekran görüntüsü |
 | `0a9bd53` | test-report §5.1 ve `docs/qa/editor-windows-real.png` |
+| `64230d0` | bu aktarım dosyası |
+| `494e0e1` | 1.0.2: kurucu adı `Perde-<sürüm>-Kurulum.exe`, CI tek dosyalı Kurulum.zip üretiyor, çift tıklama testi (`scripts/installer_walkthrough_windows.ps1`) |
 
 **Ses tipleri ve gecikme (FL Studio'ya bildirilen, örnek / ms)**
 | Ses tipi (aralık Hz) | 44.1 kHz Kayıt | 44.1 kHz Miks | 48 kHz Kayıt | 48 kHz Miks |
@@ -190,7 +193,7 @@ Teslim yöntemi (her yeni sürümde):
 1. `main`'e push et, CI'nın bitmesini `send_later` ile bekle.
 2. İş kaydında "Num plugins found: 1" ve `SUCCESS` olduğunu kontrol et.
 3. `Perde-release` artefaktını indir.
-4. Setup.exe'yi tek başına bir zip'e koy ve `SendUserFile` ile gönder.
+4. Artefakttaki `Perde-<sürüm>-Kurulum.zip` dosyasını (içinde yalnızca Kurulum.exe) ve `installer-1-welcome.png` görüntüsünü `SendUserFile` ile gönder.
 
 ## 11. Next steps
 1. **Next action:** Kullanıcıdan Perde 1.0.1'in FL Studio denemesinin sonucunu al ve bildirdiği sorunları düzelt. Bakılacaklar: kurulum, Find installed plugins + yıldız, ses kalitesi, Kayıt ve Miks modlarında gecikme, MIDI.
@@ -203,6 +206,7 @@ Teslim yöntemi (her yeni sürümde):
 
 ## 13. Re-attach checklist
 - [ ] `Mucahiddddd12/perde` deposu: yeni Claude Code oturumuna kaynak olarak eklenmeli (kod, belgeler ve bu dosya orada).
+- Kullanıcı 2026-11-28'de eski Perde dosyalarını (1.0.0 zip, `Perde.exe`, 1.0.1 zip) sildiğini söyledi; 1.0.2 gönderildi, FL Studio denemesi bekleniyor. Bilgisayarına uzaktan bağlanılamadı (Remote Control klasörleri bulut oturumuna kapalı; Claude masaüstü uygulamasını güncellemek yardımcı olabilir, kesin değil).
 - [ ] `Frank_Ocean_-_Lost_Acapella_Studio_Quality.rar`: yalnızca kullanıcının kendi vokaliyle yeniden test gerekirse. Asla commit edilmez.
 
 ---

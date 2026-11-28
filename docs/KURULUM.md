@@ -7,7 +7,7 @@ doğal ve fark edilmeyen düzeltmeden, robotik "hard tune" efektine kadar.
 
 1. FL Studio açıksa kapat.
 2. **`Perde-1.0.2-Kurulum.exe`** dosyasını çalıştır. Başlığında **"Perde 1.0.2 Kurulumu"** yazan Türkçe
-   bir kurulum penceresi açılır; eklentinin kendisi açılmaz. **İleri**'ye, kurulum bitince **Bitir**'e bas.
+   bir kurulum penceresi açılır; eklentinin kendisi açılmaz. **Kur**'a, kurulum bitince **Bitir**'e bas.
    - Windows "Bilgisayarınız korundu" (SmartScreen) uyarısı gösterirse: **Ek bilgi → Yine de çalıştır**.
      Kurucu dijital olarak imzalı olmadığı için bu uyarı çıkar.
    - Yönetici izni isterse **Evet**.

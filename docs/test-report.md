@@ -218,6 +218,17 @@ Windows Server 2025, MSVC 14.52, static CRT) and its installer is tested on that
 | Editor on a real Windows desktop (standalone, same editor) | draws correctly, Turkish text included: `qa/editor-windows-real.png` |
 | Delivered file | `Perde-1.0.1-Setup.exe`, SHA-256 `0bd3f790ab131eb756c1f9b705c5d2489104076bd79d3ac5e09cda26d065b2c1`, sent inside `Perde-1.0.1-Kurulum.zip` (the owner's browser did not download the bare 1.0.0 Setup.exe) |
 
+### 5.1a 1.0.2: double-click install on real Windows
+
+Run 46150560817, commit 494e0e1, 2026-11-28. The installer is renamed `Perde-1.0.2-Kurulum.exe`
+("kurulum" = setup) and delivered as `Perde-1.0.2-Kurulum.zip` holding only that file
+(SHA-256 of the exe `7f7fc2f45f7d883981a409d5dce4b247b673dfe1530593d8e4c4a28266620014`).
+`scripts/installer_walkthrough_windows.ps1` double-clicks it like the owner: window title
+"Perde 1.0.2 Kurulumu", welcome page (`qa/installer-1-welcome.png`), Enter on **Kur**, finish page
+(`qa/installer-2-finish.png`), Enter on **Bitir**; result "double-click install OK" with the VST3 in
+`C:\Program Files\Common Files\VST3`. The silent install test then passed again: pluginval strictness 10
+with GUI tests, "Num plugins found: 1", SUCCESS; ctest 60/60.
+
 Correction: before 1.0.1 the workflow's pluginval step called pluginval with PowerShell's `&`. pluginval is
 a GUI-subsystem program, so PowerShell neither waited for it nor read its exit code: that step passed
 without its result being checked. The install test now waits and requires exit 0, `SUCCESS` and one
