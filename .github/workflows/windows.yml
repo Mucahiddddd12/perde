@@ -1,6 +1,6 @@
 # Native Windows build + tests + pluginval for Perde.
-# Meant for a future repository whose root is this perde/ folder. NOT run or tested yet:
-# the current builds are cross-compiled on Linux (scripts/build_windows.sh) and tested under Wine.
+# Runs in the repository whose root is this perde/ folder (MSVC build; the release binaries are
+# cross-compiled on Linux by scripts/build_windows.sh and tested under Wine).
 name: windows
 
 on:
@@ -18,7 +18,12 @@ jobs:
       - name: Build
         run: cmake --build build/win --parallel
       - name: Test
-        run: ctest --test-dir build/win --output-on-failure
+        run: ctest --test-dir build/win --output-on-failure -E perde_bench
+      # CPU budgets are for a dedicated machine; shared runners are 2-3x slower and noisy, so the
+      # benchmark is reported here, not gated (it gates locally: ctest runs it as a normal test).
+      - name: CPU benchmark (informational)
+        continue-on-error: true
+        run: build/win/tests/perde_bench.exe
       - name: pluginval
         shell: pwsh
         run: |

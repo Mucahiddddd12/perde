@@ -1,6 +1,6 @@
 # Perde v1.0 — Test Report
 
-Generated 2026-11-27 from the Linux development build (Release, GCC 13, Intel Xeon 2.3 GHz).
+Generated 2026-11-28 (after the final-review fixes) from the Linux development build (Release, GCC 13, Intel Xeon 2.3 GHz).
 Windows results are in the "Windows build" section (Task 11).
 
 ## 1. Automated test suite
@@ -14,10 +14,14 @@ Windows results are in the "Windows build" section (Task 11).
 | Detector | 5.5 Hz ±50-cent vibrato | median error < 10 cents | pass |
 | Detector | white / high-passed noise | unvoiced ≥ 95 % | pass |
 | Detector | singer below the voice range (90 Hz on Alto), 5 vowels | octave-up frames < 0.5 % | pass |
+| Detector | just below the range (0.95–0.99 × lowest note), all 5 voices, 5 vowels, 44.1 and 48 kHz | octave-up frames < 0.5 % | pass (0 %) |
+| Detector | breathy grid: every voice's full range, 5 vowels, both directions; realistic (1 % jitter, 10 % shimmer, 20 dB SNR) and harsh (2 %, 15 %, 15 dB) | octave-up and octave-down each < 0.5 % / < 1.5 % | pass (see below) |
 | Detector | sung octave leap | correct within 60 ms | pass |
 | Detector | lead vocal with a second voice 20 dB below | median error < 5 cents | pass |
 | Marks | spacing vs. true period; alignment of consecutive periods | < 1 %; correlation ≥ 0.95 | pass |
 | Note logic | hard tune, vibrato kept at natural speed, transition time, hysteresis, disabled notes, amount, humanize, MIDI target/scale, key change mid-note | per test | pass |
+| Note logic | detector octave flip (±12 st for 20–30 ms) at speed 0/15/60, transition 0/20/40 | correction change < 0.01 st | pass |
+| Note logic | semitone step sung 25 c flat; ±70-cent vibrato beside a semitone neighbour; one-frame voicing dropout | new note within 120 ms; never leaves its note; correction kept | pass |
 | PSOLA | ratio 1 reproduces delayed input | error < −60 dB | pass |
 | PSOLA | ±1, ±3 semitones on 110/220/440 Hz vowels, both modes | pitch error < 5 cents | pass |
 | PSOLA | formants (true-envelope distance, 220 Hz vowel) | Mix ≤ 2 dB at ±1/±3 st; formant-off ≥ 3 dB; Tracking ≤ 3 dB at ±1 st | pass |
@@ -31,6 +35,9 @@ Windows results are in the "Windows build" section (Task 11).
 | Engine | parameters randomised every 10 ms for 5 s | finite, 0 clicks | pass |
 | Engine | stereo (identical and scaled channels) | identical / proportional output | pass |
 | Engine | telemetry FIFO, presets, voice/mode switching | per test | pass |
+| Engine | hard tune + 40 ms transition on breathy octave-ambiguous notes and a sung octave leap, both modes | commanded output within 0.5 st of target in > 98 % of frames; leap output on target in ≥ 95 % of 20 ms windows | pass (0 frames off) |
+| Plugin | audio thread: operator-new counter around processBlock (automation, MIDI, voice/mode switch, bypass); host automation from a non-message thread with the editor open | 0 allocations | pass |
+| Plugin | tail length vs latency (FL Studio smart disable) | tail ≥ latency + 10 ms | pass |
 | WAV I/O | 16/24/32-bit PCM and float, mono/stereo round trip | bit-depth tolerance | pass |
 
 ### Measured PSOLA quality (synthetic vowel 'a', 48 kHz)
@@ -48,12 +55,37 @@ formants follow the correction: about 3 % for a 50-cent correction, more for lar
 shifts. Mix is the formant-preserving path. High voices (330 Hz and up) are the hardest case for any
 time-domain method, because formant ringing outlasts the glottal period.
 
-## 2. CPU (perde_bench: 60 s stereo vocal, 48 kHz, block 256)
+### Octave errors, breathy grid (48 kHz, % of voiced frames, up / down)
 
-| Mode | CPU (one core) | Budget |
+| Voice | Clean | Realistic breathy | Harsh breathy | Harsh, before the fix |
+|---|---|---|---|---|
+| Soprano | 0 / 0 | 0 / 0.01 | 0.30 / 0.68 | 6.0 / 6.1 |
+| Alto | 0 / 0 | 0 / 0.14 | 0.37 / 0.64 | 5.0 / 5.4 |
+| Tenor | 0 / 0 | 0 / 0.17 | 0 / 0.48 | 2.9 / 4.9 |
+| Low male | 0 / 0 | 0 / 0.21 | 0 / 0.33 | 0.2 / 0.4 |
+| Instrument | 0 / 0.01 | 0 / 0.06 | 1.00 / 0.20 | 4.2 / 1.2 |
+
+The synthetic voices use singers' resonance tuning (F1 follows f0 once f0 passes it). With a fixed F1 below
+f0, the generator's period jitter rings at f0/2 and even librosa pYIN reports the octave below (100 % of frames
+on a 573 Hz /u/); that untuned grid still gives 0 % up / 1.75 % down (realistic). Pathological breathiness
+(3 % jitter, 20 % shimmer, 10 dB SNR) still reaches 0.6–4.9 % octave-up; the note logic makes such flips
+harmless to the correction (engine test above), the remaining cost is grain length in Mix.
+
+## 2. CPU (48 kHz, block 256, stereo, one core)
+
+perde_bench (60 s vocal, Alto): Tracking 0.88 %, Mix 1.17 % (budgets 2 % / 4 %). Per voice type:
+
+| Voice | Tracking | Mix |
 |---|---|---|
-| Tracking | 1.25 % | < 2 % |
-| Mix | 1.41 % | < 4 % |
+| Soprano | 1.0 % | 1.5 % |
+| Alto | 1.3 % | 1.1 % |
+| Tenor | 0.9 % | 1.2 % |
+| Low male | 1.0 % | 1.2 % |
+| Instrument | 1.4 % | 1.8 % |
+
+The detector's difference function is updated incrementally (new terms in, old terms out, a full recompute
+every 512 hops), so its cost no longer grows with the analysis window. On GitHub's shared Windows runners
+the benchmark measured 2.7 % / 3.1 % with the previous detector, so CI reports it without gating.
 
 ## 3. Latency (reported to FL Studio; samples and ms)
 
@@ -167,10 +199,12 @@ static CRT. Verified under Wine 11 (WineHQ stable):
 | Check | Result |
 |---|---|
 | DLL imports of `Perde.vst3` / `Perde.exe` | only Windows system DLLs (no VCRUNTIME/MSVCP: no redistributable needed) |
-| `perde_core_tests.exe` (all DSP tests, Windows build) | 52 test cases, 1.2 M assertions, all pass |
-| `perde_plugin_tests.exe` (processor, presets, state, MIDI, latency, bypass) | 8 test cases, all pass |
-| `perde-render.exe` vs Linux `perde-render`, same clip, Robot | difference -79 dB (Mix), -83 dB (Tracking): numerically the same engine |
-| pluginval 1.0.4 (Windows), strictness 10, GUI tests skipped | **SUCCESS**: scan, open, programs, audio processing, state, automation, parameter thread safety, Steinberg VST3 validator, buses, fuzzing |
+| `perde_core_tests.exe` (all DSP tests, Windows build) | 59 test cases, 1.2 M assertions, all pass |
+| `perde_plugin_tests.exe` (processor, presets, state, MIDI, latency, bypass, allocation trap, tail) | 11 test cases, all pass |
+| `perde-render.exe` vs Linux `perde-render`, same clip, Robot | difference -77 dB (Mix), -76 dB (Tracking): numerically the same engine |
+| Native MSVC build on GitHub Actions (owner's repository) | builds; every DSP and plugin test passes (the CPU benchmark is informational there, see §2) |
+| pluginval 1.0.4 (Windows), strictness 10, GUI tests skipped | **SUCCESS**: scan, open, programs, audio processing, state, automation, parameter thread safety, buses, fuzzing. Steinberg's VST3 validator is not part of this run (pluginval skips it without the validator binary; an earlier version of this report said otherwise). |
+| Steinberg VST3 validator (VST3 SDK, built from source), Linux build of the same plugin code | **47 tests passed, 0 failed**. Not run on the Windows binary (no Windows validator build here). |
 | Editor window under Wine | **not verifiable**: the window stays black and pluginval's editor test times out, also with JUCE's software renderer (this Wine/Xvfb setup has no DirectComposition/EGL). The same editor code passes pluginval's GUI tests on Linux and is shown in `screenshots/`. |
 
 ## 6. Not verified here
