@@ -1,4 +1,4 @@
-# Installs dist/Perde-*-Setup.exe silently on this Windows machine, as the user would, and checks:
+# Installs dist/Perde-*-Kurulum.exe silently on this Windows machine, as the user would, and checks:
 #   - the VST3 lands in C:\Program Files\Common Files\VST3\Perde.vst3 (the folder FL Studio scans)
 #   - no standalone app is installed (in 1.0.0 it was mistaken for the plugin)
 #   - the installed DLL needs no Visual C++ redistributable
@@ -9,7 +9,7 @@ param([string]$Pluginval = 'pluginval/pluginval.exe')
 $ErrorActionPreference = 'Stop'
 Set-Location (Join-Path $PSScriptRoot '..')
 
-$setup = Get-ChildItem dist/Perde-*-Setup.exe | Select-Object -First 1
+$setup = Get-ChildItem dist/Perde-*-Kurulum.exe | Select-Object -First 1
 if (-not $setup) { throw 'no installer in dist/' }
 $vst3 = Join-Path $env:CommonProgramFiles 'VST3\Perde.vst3'
 $dll = Join-Path $vst3 'Contents\x86_64-win\Perde.vst3'

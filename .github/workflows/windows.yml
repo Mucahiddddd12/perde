@@ -33,7 +33,12 @@ jobs:
         run: |
           Invoke-WebRequest https://github.com/Tracktion/pluginval/releases/download/v1.0.4/pluginval_Windows.zip -OutFile pluginval.zip
           Expand-Archive pluginval.zip -DestinationPath pluginval
-      # Installs Setup.exe silently, checks the VST3 is in C:\Program Files\Common Files\VST3,
+      # Double-clicks the installer like the owner does: welcome page, İleri, finish page, Bitir,
+      # with screenshots of both pages; checks the VST3 landed in Common Files\VST3.
+      - name: Installer walkthrough (double-click)
+        shell: pwsh
+        run: ./scripts/installer_walkthrough_windows.ps1
+      # Reinstalls silently, checks the VST3 is in C:\Program Files\Common Files\VST3,
       # runs pluginval on the installed copy, then uninstalls.
       - name: Install test
         shell: pwsh

@@ -1,5 +1,7 @@
 # Builds the release files in dist/ from the native MSVC build (CI on windows-latest):
-#   Perde-<ver>-Setup.exe        installer: Perde.vst3 -> C:\Program Files\Common Files\VST3
+#   Perde-<ver>-Kurulum.exe      installer: Perde.vst3 -> C:\Program Files\Common Files\VST3
+#   Perde-<ver>-Kurulum.zip      what the owner receives: that installer and nothing else (a bare
+#                                .exe did not reach the owner's machine; a zip did)
 #   Perde-<ver>-Windows-x64.zip  manual install: the Perde.vst3 folder and the Turkish guide
 #   Perde-<ver>-source.zip       git archive of this repository (the AGPL source offer)
 # The version comes from CMakeLists.txt. NSIS is installed with Chocolatey if it is missing.
@@ -28,9 +30,12 @@ if (-not $makensis) {
   if (-not (Test-Path $makensis)) { choco install nsis -y --no-progress | Out-Host }
 }
 $src = (Resolve-Path $stage).Path
-$out = Join-Path (Resolve-Path dist).Path "Perde-$ver-Setup.exe"
+$out = Join-Path (Resolve-Path dist).Path "Perde-$ver-Kurulum.exe"
 & $makensis -V2 -INPUTCHARSET UTF8 "-DVERSION=$ver" "-DSRC=$src" "-DOUTFILE=$out" scripts/installer/perde.nsi
 if ($LASTEXITCODE -ne 0) { throw "makensis failed ($LASTEXITCODE)" }
+$kurulumZip = "dist/Perde-$ver-Kurulum.zip"
+if (Test-Path $kurulumZip) { Remove-Item $kurulumZip }
+Compress-Archive -Path $out -DestinationPath $kurulumZip
 
 git archive --format=zip --prefix="Perde-$ver-source/" -o "dist/Perde-$ver-source.zip" HEAD
 if ($LASTEXITCODE -ne 0) { throw 'git archive failed' }

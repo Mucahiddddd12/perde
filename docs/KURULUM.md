@@ -6,7 +6,8 @@ doğal ve fark edilmeyen düzeltmeden, robotik "hard tune" efektine kadar.
 ## 1. Kurulum
 
 1. FL Studio açıksa kapat.
-2. **`Perde-1.0.1-Setup.exe`** dosyasını çalıştır ve açılan Türkçe kurulum sihirbazını izle.
+2. **`Perde-1.0.2-Kurulum.exe`** dosyasını çalıştır. Başlığında **"Perde 1.0.2 Kurulumu"** yazan Türkçe
+   bir kurulum penceresi açılır; eklentinin kendisi açılmaz. **İleri**'ye, kurulum bitince **Bitir**'e bas.
    - Windows "Bilgisayarınız korundu" (SmartScreen) uyarısı gösterirse: **Ek bilgi → Yine de çalıştır**.
      Kurucu dijital olarak imzalı olmadığı için bu uyarı çıkar.
    - Yönetici izni isterse **Evet**.
@@ -19,13 +20,13 @@ doğal ve fark edilmeyen düzeltmeden, robotik "hard tune" efektine kadar.
 5. Vokal kanalının **Mixer** insert'ine Perde'yi ekle. Reverb, delay gibi efektlerden **önce** gelsin.
 
 Ek bir program (Visual C++ vb.) kurmana gerek yok. **Kaldırmak için:** Ayarlar → Uygulamalar →
-"Perde 1.0.1 (VST3)" → Kaldır.
+"Perde 1.0.2 (VST3)" → Kaldır.
 
-Kurucu kullanmak istemezsen `Perde-1.0.1-Windows-x64.zip` içindeki **`Perde.vst3` klasörünü**
+Kurucu kullanmak istemezsen `Perde-1.0.2-Windows-x64.zip` içindeki **`Perde.vst3` klasörünü**
 `C:\Program Files\Common Files\VST3\` içine kopyala.
 
 > **1.0.0'ı denediysen:** Eski paketteki `Perde.exe`, eklentiyi FL Studio olmadan denemek için ayrı
-> çalışan bir uygulamaydı. Ona tıklamak FL Studio'ya hiçbir şey kurmaz. 1.0.1 bu uygulamayı artık
+> çalışan bir uygulamaydı. Ona tıklamak FL Studio'ya hiçbir şey kurmaz. 1.0.1 ve sonrası bu uygulamayı artık
 > içermiyor; önceki kurulumdan kalan kopyasını da siliyor.
 
 ## 2. Hızlı başlangıç
@@ -89,7 +90,7 @@ port**'u aynı numaraya ayarla. Ardından MIDI Out kanalına piano roll'da nota 
 
 - **Eklenti listede yok**:
   1. Dosya Gezgini'nde `C:\Program Files\Common Files\VST3\` klasörünü aç. İçinde `Perde.vst3` yoksa
-     `Perde-1.0.1-Setup.exe`'yi tekrar çalıştır.
+     `Perde-1.0.2-Kurulum.exe`'yi tekrar çalıştır.
   2. FL Studio'da **Options → Manage plugins → Find installed plugins** ile yeniden tara.
   3. Perde listede ama Mixer menüsünde yoksa: Manage plugins'te Perde'nin yanındaki yıldıza bas.
 - **Ses gecikmeli geliyor (kayıtta)**: Mod'u **Kayıt** yap ve ses tipini doğru seç.

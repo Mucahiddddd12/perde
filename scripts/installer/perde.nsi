@@ -3,6 +3,7 @@
 ; Installs only what FL Studio needs: the VST3 into the folder FL Studio scans
 ; (C:\Program Files\Common Files\VST3), plus the Turkish guide and an uninstaller.
 ; The standalone app is not installed: in 1.0.0 it was mistaken for the plugin.
+; Output name: Perde-<version>-Kurulum.exe ("kurulum" = setup), so it cannot be mistaken for the plugin.
 ; Defines: VERSION, SRC (staging folder with Perde.vst3, KURULUM.txt, NOTICE.txt), OUTFILE.
 Unicode true
 !include "MUI2.nsh"
