@@ -67,7 +67,7 @@ Section "Perde VST3" SecVST3
   ; Replace any previous copy of the plugin completely.
   RMDir /r "${VST3_DIR}\Perde.vst3"
   SetOutPath "${VST3_DIR}"
-  File /r "${SRC}/Perde.vst3"
+  File /r "${SRC}\Perde.vst3"
   ${IfNot} ${FileExists} "${VST3_DLL}"
     MessageBox MB_ICONSTOP "Perde.vst3 şu klasöre yazılamadı:$\r$\n${VST3_DIR}$\r$\n$\r$\nKurulumu sağ tıklayıp 'Yönetici olarak çalıştır' ile tekrar dene. Windows Güvenliği'nde Denetimli klasör erişimi açıksa, kurulum için geçici olarak kapat." /SD IDOK
     Abort
@@ -75,8 +75,8 @@ Section "Perde VST3" SecVST3
   DetailPrint "VST3 kuruldu: ${VST3_DIR}\Perde.vst3"
 
   SetOutPath "$INSTDIR"
-  File "${SRC}/KURULUM.txt"
-  File "${SRC}/NOTICE.txt"
+  File "${SRC}\KURULUM.txt"
+  File "${SRC}\NOTICE.txt"
   WriteUninstaller "$INSTDIR\Kaldir.exe"
   WriteRegStr HKLM "${UNINST_KEY}" "DisplayName" "Perde ${VERSION} (VST3)"
   WriteRegStr HKLM "${UNINST_KEY}" "DisplayVersion" "${VERSION}"
