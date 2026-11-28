@@ -1,11 +1,12 @@
-# Native Windows build + tests + pluginval for Perde.
-# Runs in the repository whose root is this perde/ folder (MSVC build; the release binaries are
-# cross-compiled on Linux by scripts/build_windows.sh and tested under Wine).
+# Native Windows release build for Perde: MSVC build, tests, installer, and an install test on a
+# real Windows machine. The Setup.exe uploaded here is the release that goes to the owner.
+# (scripts/build_windows.sh cross-compiles the same code on Linux for development and Wine tests.)
 name: windows
 
 on:
   push:
   pull_request:
+  workflow_dispatch:
 
 jobs:
   build:
@@ -24,15 +25,20 @@ jobs:
       - name: CPU benchmark (informational)
         continue-on-error: true
         run: build/win/tests/perde_bench.exe
-      - name: pluginval
+      - name: Package (installer, zips)
+        shell: pwsh
+        run: ./scripts/package_windows.ps1 -BuildDir build/win
+      - name: Get pluginval
         shell: pwsh
         run: |
           Invoke-WebRequest https://github.com/Tracktion/pluginval/releases/download/v1.0.4/pluginval_Windows.zip -OutFile pluginval.zip
           Expand-Archive pluginval.zip -DestinationPath pluginval
-          ./pluginval/pluginval.exe --strictness-level 10 --validate-in-process --validate "build/win/plugin/Perde_artefacts/Release/VST3/Perde.vst3"
+      # Installs Setup.exe silently, checks the VST3 is in C:\Program Files\Common Files\VST3,
+      # runs pluginval on the installed copy, then uninstalls.
+      - name: Install test
+        shell: pwsh
+        run: ./scripts/test_installer_windows.ps1 -Pluginval pluginval/pluginval.exe
       - uses: actions/upload-artifact@v4
         with:
-          name: Perde-Windows-x64
-          path: |
-            build/win/plugin/Perde_artefacts/Release/VST3/Perde.vst3
-            build/win/plugin/Perde_artefacts/Release/Standalone/Perde.exe
+          name: Perde-release
+          path: dist/*

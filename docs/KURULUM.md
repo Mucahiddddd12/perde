@@ -6,24 +6,27 @@ doğal ve fark edilmeyen düzeltmeden, robotik "hard tune" efektine kadar.
 ## 1. Kurulum
 
 1. FL Studio açıksa kapat.
-2. **`Perde-1.0.0-Setup.exe`** dosyasını çalıştır.
+2. **`Perde-1.0.1-Setup.exe`** dosyasını çalıştır ve açılan Türkçe kurulum sihirbazını izle.
    - Windows "Bilgisayarınız korundu" (SmartScreen) uyarısı gösterirse: **Ek bilgi → Yine de çalıştır**.
      Kurucu dijital olarak imzalı olmadığı için bu uyarı çıkar.
    - Yönetici izni isterse **Evet**.
-3. Sihirbazı izle. Kurucu şunları kurar:
-   - VST3 eklentisi: `C:\Program Files\Common Files\VST3\Perde.vst3` (FL Studio burayı tarar)
-   - Bağımsız uygulama ve bu rehber: `C:\Program Files\Perde\`
-4. FL Studio'yu aç: **Options → Manage plugins → Find installed plugins** (ya da "Start scan").
-   Listede **Perde** (üretici: Perde Audio) görünür. Yanındaki yıldıza basarak favorilere ekle.
+   - Kurucu eklentiyi FL Studio'nun taradığı klasöre koyar:
+     `C:\Program Files\Common Files\VST3\Perde.vst3`
+3. FL Studio'yu aç: **Options → Manage plugins**. Pencerede **Find installed plugins** düğmesine bas
+   (eski sürümlerde "Start scan") ve taramanın bitmesini bekle.
+4. Listede **Perde** (üretici: Perde Audio) görünür. Yanındaki **yıldıza** bas. FL Studio, Mixer'daki
+   eklenti menüsünde yalnızca yıldızlı (favori) eklentileri gösterir: yıldızlamazsan Perde orada çıkmaz.
 5. Vokal kanalının **Mixer** insert'ine Perde'yi ekle. Reverb, delay gibi efektlerden **önce** gelsin.
 
 Ek bir program (Visual C++ vb.) kurmana gerek yok. **Kaldırmak için:** Ayarlar → Uygulamalar →
-"Perde 1.0.0 (VST3)" → Kaldır.
+"Perde 1.0.1 (VST3)" → Kaldır.
 
-Kurucu kullanmak istemezsen `Perde-1.0.0-Windows-x64.zip` içindeki **`Perde.vst3` klasörünü**
-`C:\Program Files\Common Files\VST3\` içine kopyalaman yeterli.
+Kurucu kullanmak istemezsen `Perde-1.0.1-Windows-x64.zip` içindeki **`Perde.vst3` klasörünü**
+`C:\Program Files\Common Files\VST3\` içine kopyala.
 
-`Perde.exe`, eklentiyi DAW olmadan mikrofonla denemek için ayrıca çalışabilen sürümdür.
+> **1.0.0'ı denediysen:** Eski paketteki `Perde.exe`, eklentiyi FL Studio olmadan denemek için ayrı
+> çalışan bir uygulamaydı. Ona tıklamak FL Studio'ya hiçbir şey kurmaz. 1.0.1 bu uygulamayı artık
+> içermiyor; önceki kurulumdan kalan kopyasını da siliyor.
 
 ## 2. Hızlı başlangıç
 
@@ -84,8 +87,11 @@ port**'u aynı numaraya ayarla. Ardından MIDI Out kanalına piano roll'da nota 
 
 ## 7. Sorun giderme
 
-- **Eklenti listede yok**: `Perde.vst3` klasörünün `C:\Program Files\Common Files\VST3\` içinde
-  olduğundan emin ol ve FL Studio'da yeniden tara.
+- **Eklenti listede yok**:
+  1. Dosya Gezgini'nde `C:\Program Files\Common Files\VST3\` klasörünü aç. İçinde `Perde.vst3` yoksa
+     `Perde-1.0.1-Setup.exe`'yi tekrar çalıştır.
+  2. FL Studio'da **Options → Manage plugins → Find installed plugins** ile yeniden tara.
+  3. Perde listede ama Mixer menüsünde yoksa: Manage plugins'te Perde'nin yanındaki yıldıza bas.
 - **Ses gecikmeli geliyor (kayıtta)**: Mod'u **Kayıt** yap ve ses tipini doğru seç.
 - **Bazı notalar düzelmiyor**: Ses tipi aralığının dışında kalan notalar (ör. Alto seçiliyken kalın
   erkek notaları) güvenlik için işlenmeden bırakılır. Ses tipini değiştir.
