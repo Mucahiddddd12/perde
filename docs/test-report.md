@@ -1,6 +1,6 @@
 # Perde v1.0 — Test Report
 
-Generated 2026-11-28 (after the final-review fixes) from the Linux development build (Release, GCC 13, Intel Xeon 2.3 GHz).
+Generated 2026-11-28 (after the final-review fixes; §5.1 added for 1.0.1) from the Linux development build (Release, GCC 13, Intel Xeon 2.3 GHz).
 Windows results are in the "Windows build" section (Task 11).
 
 ## 1. Automated test suite
@@ -202,8 +202,35 @@ Evidence images: `qa/realvocal_m9_robot_tracking.png` (pitch before/after, spect
 
 ## 5. Windows build
 
+### 5.1 Release build and install test on real Windows (1.0.1)
+
+From 1.0.1 the release that goes to the owner is built natively by GitHub Actions (`windows-latest`,
+Windows Server 2025, MSVC 14.52, static CRT) and its installer is tested on that machine
+(`scripts/test_installer_windows.ps1`). Run 46136711018, commit 67a3427, 2026-11-28:
+
+| Check | Result |
+|---|---|
+| DSP and plugin tests (ctest, benchmark excluded) | 60/60 pass |
+| `Perde-1.0.1-Setup.exe /S` (silent install) | exit 0; `C:\Program Files\Common Files\VST3\Perde.vst3\Contents\x86_64-win\Perde.vst3` and `Resources\moduleinfo.json` present; no `Perde.exe` installed; guide, notice, uninstaller and the Apps & features entry present |
+| `dumpbin /dependents` on the installed DLL | Windows system DLLs only (KERNEL32, USER32, GDI32, SHELL32, ole32, OLEAUT32, WINMM, shcore, DWrite, d2d1, dxgi, d3d11, dcomp, IMM32, dwmapi): no Visual C++ redistributable needed |
+| pluginval 1.0.4, strictness 10, **GUI tests included**, on the installed copy | **SUCCESS**: found 1 plugin in the VST3 folder; scan, open cold/warm, info, programs, editor, editor while processing, audio processing, state and restoration, automation, editor automation, parameters, background-thread state, parameter thread safety, buses, fuzzing. (Its "vst3 validator" group needs a separate validator binary, not supplied.) |
+| Silent uninstall | VST3 folder and Apps & features entry removed |
+| Editor on a real Windows desktop (standalone, same editor) | draws correctly, Turkish text included: `qa/editor-windows-real.png` |
+| Delivered file | `Perde-1.0.1-Setup.exe`, SHA-256 `0bd3f790ab131eb756c1f9b705c5d2489104076bd79d3ac5e09cda26d065b2c1`, sent inside `Perde-1.0.1-Kurulum.zip` (the owner's browser did not download the bare 1.0.0 Setup.exe) |
+
+Correction: before 1.0.1 the workflow's pluginval step called pluginval with PowerShell's `&`. pluginval is
+a GUI-subsystem program, so PowerShell neither waited for it nor read its exit code: that step passed
+without its result being checked. The install test now waits and requires exit 0, `SUCCESS` and one
+plugin found.
+
+Why 1.0.1: the owner clicked `Perde.exe` in the 1.0.0 zip (the standalone app, which installs nothing),
+so FL Studio found no plugin; the 1.0.0 Setup.exe had not downloaded. 1.0.1 ships no standalone, and its
+installer writes only the VST3, checks it landed, and removes 1.0.0 standalone leftovers.
+
+### 5.2 Linux cross-build under Wine (development)
+
 Cross-compiled on Linux with clang-cl 19 + lld-link against the MSVC CRT and Windows 10/11 SDK (xwin 0.10.0),
-static CRT. Verified under Wine 11 (WineHQ stable):
+static CRT. Verified under Wine 11 (WineHQ stable), results from 1.0.0:
 
 | Check | Result |
 |---|---|
@@ -211,12 +238,13 @@ static CRT. Verified under Wine 11 (WineHQ stable):
 | `perde_core_tests.exe` (all DSP tests, Windows build) | 59 test cases, 1.2 M assertions, all pass |
 | `perde_plugin_tests.exe` (processor, presets, state, MIDI, latency, bypass, allocation trap, tail) | 11 test cases, all pass |
 | `perde-render.exe` vs Linux `perde-render`, same clip, Robot | difference -77 dB (Mix), -76 dB (Tracking): numerically the same engine |
-| Native MSVC build on GitHub Actions (owner's repository) | builds; every DSP and plugin test passes (the CPU benchmark is informational there, see §2) |
+| Native MSVC build on GitHub Actions (owner's repository) | builds; every DSP and plugin test passes (the CPU benchmark is informational there, see §2). See §5.1. |
 | pluginval 1.0.4 (Windows), strictness 10, GUI tests skipped | **SUCCESS**: scan, open, programs, audio processing, state, automation, parameter thread safety, buses, fuzzing. Steinberg's VST3 validator is not part of this run (pluginval skips it without the validator binary; an earlier version of this report said otherwise). |
 | Steinberg VST3 validator (VST3 SDK, built from source), Linux build of the same plugin code | **47 tests passed, 0 failed**. Not run on the Windows binary (no Windows validator build here). |
-| Editor window under Wine | **not verifiable**: the window stays black and pluginval's editor test times out, also with JUCE's software renderer (this Wine/Xvfb setup has no DirectComposition/EGL). The same editor code passes pluginval's GUI tests on Linux and is shown in `screenshots/`. |
+| Editor window under Wine | **not verifiable**: the window stays black and pluginval's editor test times out, also with JUCE's software renderer (this Wine/Xvfb setup has no DirectComposition/EGL). On real Windows it draws and passes pluginval's GUI tests (§5.1). |
 
 ## 6. Not verified here
 
-- The editor on real Windows (JUCE's Direct2D path) and listening in FL Studio: the owner's acceptance test.
+- Listening in FL Studio, and FL Studio's own plugin scan: the owner's acceptance test. (The editor on
+  real Windows and loading from the VST3 folder are verified in §5.1.)
 - Real-time behaviour inside FL Studio's audio engine (buffer sizes, PDC) beyond the automated block-size and latency tests.
