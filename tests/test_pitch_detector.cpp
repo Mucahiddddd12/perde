@@ -178,3 +178,56 @@ TEST_CASE("detector: irregular, breathy voices keep their octave", "[detector]")
         REQUIRE(st.octaveErrorRate < 0.01);
     }
 }
+
+TEST_CASE("detector: breathy voices keep their octave across every voice range", "[detector]") {
+    // Both directions, the whole range of each voice, five vowels. "Realistic" is a breathy singer
+    // (1% jitter, 10% shimmer, 20 dB SNR: the spec's 7.1 condition); "harsh" is pathological
+    // (2%, 15%, 15 dB) and gets a looser bound.
+    const double sr = 48000;
+    struct Q { double jit, shim, snr, maxRate; const char* name; };
+    for (const Q q : {Q{0.01, 0.10, 20, 0.005, "realistic"}, Q{0.02, 0.15, 15, 0.015, "harsh"}}) {
+        for (int vi = 0; vi < 5; ++vi) {
+            const VoiceType v = static_cast<VoiceType>(vi);
+            const auto r = voiceRange(v);
+            long up = 0, down = 0, voicedFrames = 0;
+            for (double f = r.minHz * 1.02; f < r.maxHz * 0.95; f *= 1.06)
+                for (char vw : {'a', 'e', 'i', 'o', 'u'}) {
+                    VowelSpec s = steadyVowel(f, 0.6, vw);
+                    s.jitter = q.jit; s.shimmer = q.shim; s.snrDb = q.snr; s.seed = 9; s.formantTuning = true;
+                    for (const auto& e : runDetector(sr, v, QualityMode::Mix, vowel(sr, s))) {
+                        if (e.center < 0.1 * sr || !e.voiced) continue;
+                        ++voicedFrames;
+                        const double c = cents(e.hz, f);
+                        if (c > 900) ++up; else if (c < -900) ++down;
+                    }
+                }
+            INFO(q.name << " voice " << vi << " octave-up " << up << " octave-down " << down << " of " << voicedFrames);
+            REQUIRE(voicedFrames > 0);
+            CHECK(double(up) / voicedFrames < q.maxRate);
+            CHECK(double(down) / voicedFrames < q.maxRate);
+        }
+    }
+}
+
+TEST_CASE("detector: a note just below the range is never reported an octave up", "[detector]") {
+    // A singer gliding just under the voice's lowest note (0.95-0.99 x min), at both host rates.
+    for (const double sr : {44100.0, 48000.0})
+        for (int vi = 0; vi < 5; ++vi) {
+            const VoiceType v = static_cast<VoiceType>(vi);
+            const auto r = voiceRange(v);
+            for (double fr : {0.95, 0.97, 0.99})
+                for (char vw : {'a', 'e', 'i', 'o', 'u'}) {
+                    const double f = r.minHz * fr;
+                    VowelSpec s = steadyVowel(f, 0.5, vw);
+                    s.jitter = 0.005; s.shimmer = 0.03; s.snrDb = 30; s.seed = 3;
+                    int bad = 0, n = 0;
+                    for (const auto& e : runDetector(sr, v, QualityMode::Mix, vowel(sr, s))) {
+                        if (e.center < 0.1 * sr) continue;
+                        ++n;
+                        if (e.voiced && cents(e.hz, f) > 900) ++bad;
+                    }
+                    INFO("sr " << sr << " voice " << vi << " f " << f << " vowel " << vw << " octave-up " << bad << "/" << n);
+                    REQUIRE(double(bad) / n < 0.005);
+                }
+        }
+}

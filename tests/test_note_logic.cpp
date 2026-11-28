@@ -171,3 +171,49 @@ TEST_CASE("notes: a fast sung jump is not dragged back to the old note", "[notes
         }
     }
 }
+
+TEST_CASE("notes: a detector octave flip moves no correction", "[notes]") {
+    // The detector briefly reports the octave below/above a held, slightly flat note. Relative to the
+    // input, the correction must not change: no glide, no excursion (output - input stays put).
+    for (const float speed : {0.0f, 15.0f, 60.0f})
+        for (const float transition : {0.0f, 20.0f, 40.0f}) {
+            NoteLogic nl = make(speed, transition, 0.0f);
+            const auto r = run(nl, 1.0, [](double t) {
+                const double flat = 57.3;                       // 30 cents sharp of A3
+                if (t > 0.40 && t < 0.43) return flat - 12.0;   // flip down for 30 ms
+                if (t > 0.60 && t < 0.62) return flat + 12.0;   // flip up for 20 ms
+                return flat;
+            });
+            const size_t settle = static_cast<size_t>(0.3 / kHop);
+            const float ref = r[settle].outputMidi - r[settle].inputMidi;
+            float worst = 0;
+            for (size_t i = settle; i < r.size(); ++i) worst = std::max(worst, std::fabs(r[i].outputMidi - r[i].inputMidi - ref));
+            INFO("speed " << speed << " transition " << transition << " worst change " << worst << " st");
+            REQUIRE(worst < 0.01f);
+        }
+}
+
+TEST_CASE("notes: a semitone step that lands flat still reaches the new note", "[notes]") {
+    // B3 -> C4 sung 25 cents flat (59 -> 59.75): the new note must win within 120 ms.
+    auto nl = make(0, 0, 0);
+    const auto r = run(nl, 0.8, [](double t) { return t < 0.3 ? 59.0 : 59.75; });
+    double reached = -1;
+    for (size_t i = 0; i < r.size(); ++i)
+        if (i * kHop > 0.3 && r[i].targetMidi == 60.0f) { reached = i * kHop - 0.3; break; }
+    INFO("reached after " << reached << " s");
+    REQUIRE(reached >= 0.0);
+    REQUIRE(reached <= 0.12);
+    for (size_t i = static_cast<size_t>(0.45 / kHop); i < r.size(); ++i) REQUIRE(r[i].targetMidi == 60.0f);
+}
+
+TEST_CASE("notes: wide vibrato next to a semitone neighbour stays on its note", "[notes]") {
+    // E4 with +-70 cent classical vibrato; F4 is a semitone above and in the scale.
+    for (const float speed : {0.0f, 15.0f}) {
+        auto nl = make(speed, 0, 0);
+        const auto r = run(nl, 2.0, [](double t) { return 64.0 + 0.7 * std::sin(2 * kPi * 5.5 * t); });
+        int other = 0;
+        for (const auto& x : r) if (x.targetMidi != 64.0f) ++other;
+        INFO("speed " << speed << " hops off E4: " << other);
+        REQUIRE(other == 0);
+    }
+}

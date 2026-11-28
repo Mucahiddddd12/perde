@@ -48,6 +48,9 @@ private:
     int sinceHop = 0;
 
     std::vector<float> diff, cmnd, seg;
+    std::vector<double> dAcc;      // running difference function d(tau) over the current window
+    bool accValid = false;
+    int hopsSinceFull = 0;
     // tracking state
     bool voiced = false;
     float trackedTau = 0;          // decimated period of the last accepted estimate

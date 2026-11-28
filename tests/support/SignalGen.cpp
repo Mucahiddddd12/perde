@@ -94,7 +94,13 @@ std::vector<float> vowel(double sr, const VowelSpec& s) {
         }
     }
     // formant cascade
-    for (const auto& fm : formantsFor(s.vowel)) {
+    auto fms = formantsFor(s.vowel);
+    if (s.formantTuning) {
+        const double f0 = trueF0At(s, 0.0);
+        if (fms[0].f < 1.05 * f0) fms[0].f = 1.05 * f0;
+        if (fms[1].f < 1.3 * fms[0].f) fms[1].f = 1.3 * fms[0].f;
+    }
+    for (const auto& fm : fms) {
         const double r = std::exp(-kPi * fm.bw / sr);
         const double c = 2 * r * std::cos(2 * kPi * fm.f / sr);
         const double g = 1 - c + r * r;

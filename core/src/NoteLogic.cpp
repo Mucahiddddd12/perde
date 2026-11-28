@@ -5,7 +5,9 @@
 
 namespace perde {
 namespace {
-constexpr float kHysteresis = 0.30f;      // semitones beyond the midpoint before switching notes
+constexpr float kHysteresis = 0.18f;      // semitones beyond the midpoint before switching notes
+constexpr float kFarPast = 0.45f;         // this far past the midpoint, a switch is immediate (a sung step)
+constexpr float kCentreMs = 50.0f;        // vibrato-centre smoothing; a nearer switch waits for the centre
                                           // (keeps vibrato up to about +-0.75 semitone on one note)
 constexpr float kHumanizeMaxMs = 250.0f;  // extra retune time on fully sustained notes
 constexpr double kHumanizeStart = 0.15, kHumanizeRamp = 0.5; // seconds
@@ -74,9 +76,28 @@ NoteResult NoteLogic::step(const PitchEstimate& e) {
     r.inputMidi = in;
     r.voiced = true;
 
+    // Octave re-referencing: an input step of a whole number of octaves (within a semitone) on a held
+    // note is a detector octave flip or a sung octave leap. Either way the pitch class is unchanged, so
+    // the note moves with it: correction (target - input) is octave-invariant and nothing glides.
+    if (wasVoiced && currentNote >= 0) {
+        const float step = in - lastIn;
+        const int octaves = static_cast<int>(std::lround(step / 12.0f));
+        if (octaves != 0 && std::fabs(step - 12.0f * static_cast<float>(octaves)) < 1.0f) {
+            const int moved = currentNote + 12 * octaves;
+            if (moved >= 0 && moved <= 127) { currentNote = moved; centre += 12.0f * static_cast<float>(octaves); }
+        }
+    }
+    centre = (wasVoiced && currentNote >= 0) ? centre + (in - centre) * alpha(kCentreMs) : in;
+    lastIn = in;
+
     const uint16_t mask = allowedMask();
     // Decide on the instantaneous pitch (no lag on leaps); the hysteresis keeps vibrato on one note.
-    const int note = quantize(in, mask, currentNote, kHysteresis);
+    // A switch just past the midpoint must also be where the vibrato centre is heading, so a wide
+    // vibrato swinging toward a semitone neighbour stays on its note; a clear step switches at once.
+    int note = quantize(in, mask, currentNote, kHysteresis);
+    if (note >= 0 && currentNote >= 0 && wasVoiced && note != currentNote &&
+        quantize(in, mask, currentNote, kFarPast) == currentNote && quantize(centre, mask, currentNote, 0.0f) != note)
+        note = currentNote;
     if (note < 0) {             // nothing allowed: pass through
         r.targetMidi = r.outputMidi = in;
         r.ratio = 1.0f;

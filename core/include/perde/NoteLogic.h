@@ -50,6 +50,8 @@ private:
     int recentCount = 0;
     int currentNote = -1;
     float correction = 0, glide = 0;
+    float lastIn = 0;                     ///< previous voiced input pitch (MIDI)
+    float centre = 0;                     ///< input smoothed over ~a vibrato half-cycle (MIDI)
     double heldSeconds = 0;
     bool wasVoiced = false;
 };

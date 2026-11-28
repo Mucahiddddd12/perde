@@ -258,3 +258,65 @@ TEST_CASE("engine: voice and mode changes update latency", "[engine]") {
     const auto y = processAll(e, mono2(x), 512);
     for (float v : y[0]) REQUIRE(std::isfinite(v));
 }
+
+TEST_CASE("engine: octave changes on a held pitch class never swing the output", "[engine]") {
+    // Hard tune with a 40 ms transition (the KURULUM Robot tip), on (1) a breathy held note whose
+    // detection is octave-ambiguous and (2) a sung octave leap on the same pitch class. The output
+    // must sit on the target note in every 20 ms window after onset, never an octave or a glide away.
+    const double sr = 48000;
+    struct C { double f0; char vw; VoiceType v; double leapAt; };
+    for (const C c : {C{182.0, 'a', VoiceType::Alto, 0}, C{185.0, 'a', VoiceType::Tenor, 0}, C{264.0, 'e', VoiceType::Soprano, 0},
+                      C{222.0, 'o', VoiceType::Alto, 0.75}})
+        for (QualityMode m : {QualityMode::Mix, QualityMode::Tracking}) {
+            VowelSpec s;
+            s.seconds = 1.5; s.vowel = c.vw; s.seed = 7;
+            s.jitter = c.leapAt > 0 ? 0.005 : 0.02; s.shimmer = c.leapAt > 0 ? 0.03 : 0.15; s.snrDb = c.leapAt > 0 ? 30 : 15;
+            s.f0Points = {{0.0, c.f0}};
+            if (c.leapAt > 0) s.f0Points = {{0.0, c.f0}, {c.leapAt, c.f0}, {c.leapAt + 0.0001, 2 * c.f0}};
+            const auto x = vowel(sr, s);
+            Engine e; e.prepare(sr, 512, 2);
+            EngineParams p = presetParams("Robot");
+            p.notes.transitionMs = 40.0f;
+            p.notes.scale = ScaleType::Chromatic;
+            p.voice = c.v; p.mode = m;
+            e.setParams(p);
+            // Commanded correction from telemetry: output - target must stay on the note. The audio
+            // check runs on the clean leap only: on the breathy H2-dominant vowels the measuring tool
+            // itself is octave-ambiguous (it misreads the untouched input in a third of the windows).
+            Stereo y(2, std::vector<float>(x.size()));
+            int teleBad = 0, tele = 0;
+            for (size_t pos = 0; pos < x.size(); pos += 512) {
+                const int k = (int)std::min<size_t>(512, x.size() - pos);
+                const float* ip[2] = {x.data() + pos, x.data() + pos};
+                float* op[2] = {y[0].data() + pos, y[1].data() + pos};
+                e.process(ip, op, 2, k);
+                Telemetry t;
+                while (e.popTelemetry(t)) {
+                    if (!t.voiced || pos < static_cast<size_t>(0.25 * sr)) continue;
+                    ++tele;
+                    if (std::fabs(t.outputMidi - t.targetMidi) > 0.5f) ++teleBad;
+                }
+            }
+            const int L = e.latencySamples();
+            const int win = static_cast<int>(0.02 * sr);
+            int bad = 0, n = 0;
+            for (double t = 0.25; t + 0.02 < s.seconds - 0.05; t += 0.02) {
+                if (c.leapAt > 0 && std::fabs(t - c.leapAt) < 0.08) continue;   // the leap itself
+                const double fin = trueF0At(s, t + 0.01);
+                const double fmeas = measureF0(x.data() + static_cast<int>(t * sr), win, sr, 60, 1200);
+                if (!(fmeas > 0) || std::fabs(cents(fmeas, fin)) > 50.0) continue;
+                const double target = 440.0 * std::pow(2.0, std::round(12.0 * std::log2(fin / 440.0)) / 12.0);
+                const double fo = measureF0(y[0].data() + L + static_cast<int>(t * sr), win, sr, 60, 1200);
+                ++n;
+                if (!(fo > 0) || std::fabs(cents(fo, target)) > 50.0) ++bad;
+            }
+            INFO("f0 " << c.f0 << " vowel " << c.vw << " voice " << (int)c.v << " mode " << (int)m << " windows off target " << bad << "/" << n
+                       << " telemetry off target " << teleBad << "/" << tele);
+            REQUIRE(tele > 0);
+            REQUIRE(double(teleBad) / tele < 0.02);
+            if (c.leapAt > 0) {
+                REQUIRE(n >= 20);
+                REQUIRE(bad <= n / 20);
+            }
+        }
+}

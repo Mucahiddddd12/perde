@@ -31,6 +31,9 @@ struct VowelSpec {
     float amp = 0.5f;                                 ///< peak level before noise
     uint32_t seed = 1;
     bool flatSource = false;                          ///< impulse-train source (flat spectrum) instead of Rosenberg pulses
+    /// Singers' resonance tuning: when f0 rises above the vowel's first formant, F1 follows it
+    /// (F1 = 1.05 f0, F2 kept 1.3x above). Without it a fixed F1 below f0 rings at sub-harmonics.
+    bool formantTuning = false;
 };
 
 /** Rosenberg glottal pulses through 4 formant resonators + radiation. */
